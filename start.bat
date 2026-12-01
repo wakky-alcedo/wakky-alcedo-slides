@@ -1,0 +1,5 @@
+@echo off
+rem Slides local server (no install needed). Close this window to stop.
+cd /d "%~dp0"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"
+if errorlevel 1 pause

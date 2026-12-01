@@ -559,6 +559,11 @@
             <label>質疑 <input type="number" name="qa" min="0" step="5" style="width:6em"> 秒</label>
           </div>
         </section>
+        <section>
+          <h3>オフライン</h3>
+          <div class="row"><span class="off-state" data-offline-state>…</span><button type="button" class="btn" data-offline-save>今すぐ全部保存</button></div>
+          <p class="hint">公開版（https）を一度開くと全部ブラウザに保存され、ネットが切れても動く。ネットが無い PC では、フォルダの start.bat（Mac は start.command）で起動する。</p>
+        </section>
         <section class="keys">
           <h3>キー操作</h3>
           <p>→ / Space：進む　← ：戻る　R：もう一度再生　O：全体表示　Q：質疑画面　B：黒画面　F：全画面　P：発表者画面　S：設定</p>
@@ -630,6 +635,7 @@
     async open() {
       if (!this.dlg) return;
       this.dlg.showModal();
+      if (window.ArteOffline) window.ArteOffline.refresh();
       try { await Camera.start(); } catch {}
       await this.fillCams();
       Camera.attach(this.dlg.querySelector('.cam-preview'));

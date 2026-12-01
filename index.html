@@ -19,6 +19,8 @@
   .card .links { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
   footer { margin-top: 60px; font-weight: 700; color: var(--ink-60); }
   footer a { color: var(--ink); }
+  .offline { font-weight: 700; color: var(--ink-60); margin-top: 40px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .offline .ok { color: var(--ink); }
 </style>
 </head>
 <body class="bg-grid">
@@ -37,10 +39,12 @@
       </div>
     </li>
   </ul>
+  <p class="offline"><span data-offline-state>…</span> <button class="btn" data-offline-save type="button">今すぐ全部保存</button></p>
   <footer>
     <a href="https://arte.alcedoworks.com/robot-shooting/">企画ページ</a>
     <a href="https://www.instagram.com/arte.festalab">Instagram</a>
     <a href="https://alcedoworks.com">alcedoworks.com</a>
   </footer>
+<script src="shared/offline.js"></script>
 </body>
 </html>

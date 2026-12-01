@@ -22,13 +22,22 @@ tools/                         補助スクリプト（公開しない）
 
 ## 動かし方
 
-```
-py -m http.server 8765        # このフォルダで
-```
-→ <http://localhost:8765/20261204-makers-colosseum/>
+### ネットにつながっているとき
+公開版（Cloudflare Pages の URL）を Chrome / Edge で開く。
 
-- `file://` で直接開くとカメラ・シリアル・発表者画面の同期が動かない。必ず localhost か https で開く。
-- ブラウザは **Chrome か Edge**（Web Serial を使うため）。
+### ネットが不安定なとき（2通り）
+- **A：一度開けば保存される** — 公開版を一度開くと、全ファイル（動画・3Dモデル・フォントも）がブラウザに保存され、
+  以降はネットが切れても同じ URL で動く。トップページか設定（S）の「オフライン」で「済」になっていれば保存完了。
+  本番の PC では、会場に行く前に一度開いておく。ブラウザのキャッシュを消すと消える。
+- **B：そのPCでサーバーを起動** — このフォルダ（GitHub の「Code → Download ZIP」を解凍したもの、USB でも可）の
+  `start.bat` をダブルクリック。インストール不要（Windows 標準の PowerShell で動く）。ブラウザが自動で開く。
+  黒いウィンドウを閉じると止まる。Mac は `start.command`（python3 を使う）。
+
+どちらもカメラ・ロボットのシリアル・発表者画面の同期が使える。
+`file://` で直接 HTML を開くと、3D・カメラ・シリアル・同期が動かないので、必ず上のどちらかで開く。
+ブラウザは **Chrome か Edge**（Web Serial を使うため）。
+
+開発中は `py -m http.server 8765` でもよい → <http://localhost:8765/>
 
 ### 本番の手順
 
@@ -101,7 +110,8 @@ py -m http.server 8765        # このフォルダで
 ## 公開（Cloudflare Pages）
 
 ```
-py tools/make_dist.py         # dist/ に公開用ファイルだけをまとめる（README・tools・firmware は入れない）
+py tools/make_dist.py         # dist/ に公開用ファイルだけをまとめる（README・tools・firmware・start.bat は入れない）
+                              # オフライン保存用に、sw.js へ版とファイル一覧を書き込む（素材を変えたら必ず作り直す）
 ```
 - ダッシュボードの Pages → 「Direct Upload」で `dist/` をアップロード、または
 - Node.js を入れて `npx wrangler pages deploy dist --project-name <名前>`

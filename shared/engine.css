@@ -117,6 +117,8 @@ dialog.settings .hint { color: var(--ink-60); font-size: 13px; margin: 8px 0 0; 
 .cam-preview { width: 100%; aspect-ratio: 16 / 9; margin-top: 10px; border: 3px solid var(--ink); }
 .cam-frame { position: absolute; inset: 0; border: 2px dashed var(--mustard); z-index: 1; pointer-events: none; }
 .ser-state { font-weight: 800; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 99px; background: var(--white); }
+.off-state { font-weight: 700; }
+.off-state.ok { color: var(--ink); }
 .ser-state.ok { background: var(--orange); color: var(--white); }
 .ser-test { margin-top: 10px; }
 .ser-test .btn { font-size: 13px; padding: 4px 10px; }
