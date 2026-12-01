@@ -17,20 +17,26 @@
 .media.full { position: absolute; inset: 0; }
 .slide .logo { width: 84px; height: 84px; object-fit: contain; }
 
-/* ---- 0. タイトル（素材：スタート画面のタイトル文字と ArTe ロゴ。背景はロゴの地の色） ---- */
+/* ---- 0. タイトル（素材：イメージ画像・スタート画面のタイトル文字・ArTe ロゴ） ---- */
 .s-title { background: #12153F; color: var(--paper); }
-.s-title .event { position: absolute; left: 96px; top: 84px; font-size: 34px; }
-.s-title .title { position: absolute; left: 80px; top: 200px; width: 1220px; margin: 0; }
+.s-title .t-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.s-title .t-bg::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, rgba(18,21,63,.88) 0%, rgba(18,21,63,.6) 40%, rgba(18,21,63,0) 66%),
+              linear-gradient(0deg, rgba(18,21,63,.85) 0%, rgba(18,21,63,0) 24%); }
+.s-title .event { position: absolute; left: 80px; top: 60px; font-size: 34px; }
+.s-title .title { position: absolute; left: 60px; top: 160px; width: 1060px; margin: 0; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
 .s-title .title img { display: block; width: 100%; height: auto; }
-.s-title .t-logo { position: absolute; right: 40px; top: 70px; width: 600px; height: 600px; }
-.s-title .byline { position: absolute; left: 96px; bottom: 96px; }
-.s-title .team { font: 56px/1 var(--f-title); }
-.s-title .who { font-size: 34px; font-weight: 800; margin-top: 10px; }
-.s-title .qr-card { position: absolute; right: 96px; bottom: 80px; display: grid; justify-items: center; gap: 6px; padding: 18px 18px 10px;
+.s-title .byline { position: absolute; left: 80px; bottom: 70px; display: flex; gap: 24px; align-items: center; }
+/* ロゴ画像（2048 四方）のうち文字の部分（x 250–1790, y 660–1290）だけを見せる */
+/* contrast(2) でロゴの地の紺を黒にし、screen で黒を透かす（文字と星だけが残る） */
+.s-title .t-logo { position: relative; display: block; width: 372px; height: 152px; overflow: hidden; mix-blend-mode: screen; }
+.s-title .t-logo img { position: absolute; width: 492px; height: 492px; left: -60px; top: -158px; filter: contrast(2); }
+.s-title .who { font-size: 44px; font-weight: 800; }
+.s-title .qr-card { position: absolute; right: 80px; bottom: 70px; display: grid; justify-items: center; gap: 6px; padding: 18px 18px 10px;
   background: var(--white); border: 4px solid var(--ink); text-decoration: none; color: var(--ink); }
 .s-title .qr-card img { width: 190px; height: 190px; }
 .s-title .qr-card span { font-weight: 800; font-size: 24px; }
-.s-title .date { position: absolute; right: 360px; bottom: 96px; font-size: 56px; }
+.s-title .date { position: absolute; right: 340px; bottom: 80px; font-size: 56px; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
 
 .s-qa .qa-qr img { width: 250px; height: 250px; }
 .s-qa .qa-team { position: absolute; right: 80px; bottom: 80px; display: flex; gap: 14px; align-items: center; font-size: 30px; font-weight: 800; }
