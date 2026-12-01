@@ -11,6 +11,7 @@
    スライドのステップ側:
      shot: 'ショット名'   focus: 'グループ名' | ['a','b'] | null   build: 何番目まで組むか（assembly の個数）
      （shots に無いショット名なら、注目部品が収まる仮の構図に自動で飛ぶ）
+     keep: 'グループ名'（それ以外をサブアセンブリごとに飛ばして消す。null で戻す）
      mech: '機構名'（そのステップの間だけ動かす）   ghost: 注目以外の濃さ（0 で消す、そのステップだけ）
 
    編集モード：スライド画面で E。マウスで視点を動かし、C で今のショットをコピー、
@@ -69,6 +70,12 @@ class Scene3D {
       try {
         const g = await loader.loadAsync(m.url);
         const obj = g.scene;
+        // three.js は名前の「:」などを消すので、CAD の元の名前（部品名|インスタンス名）を残しておく
+        obj.traverse((o) => {
+          const a = g.parser.associations.get(o);
+          const nm = a && a.nodes != null && g.parser.json.nodes[a.nodes].name;
+          if (nm) o.userData.cadName = nm;
+        });
         if (m.position) obj.position.fromArray(m.position);
         if (m.rotation) obj.rotation.set(...m.rotation.map((d) => (d * Math.PI) / 180));
         if (m.scale) obj.scale.setScalar(m.scale);
@@ -83,7 +90,7 @@ class Scene3D {
   // 部品ごとの材質（線画風）・グループ分け・組み立て前の位置
   prepare() {
     const groups = Object.entries(cfg.groups || {}).map(([k, pats]) => [k, pats.map((p) => new RegExp(p, 'i'))]);
-    const nameChain = (o) => { const a = []; for (let p = o; p && p !== this.root; p = p.parent) if (p.name) a.push(p.name); return a.join(' / '); };
+    const nameChain = (o) => { const a = []; for (let p = o; p && p !== this.root; p = p.parent) { const n = p.userData.cadName || p.name; if (n) a.push(n); } return a.join(' / '); };
     // CAD の作図用の点・線（スケッチなど）は出さない
     const junk = [];
     this.root.traverse((o) => { if (o.isLine || o.isPoints) junk.push(o); });
@@ -132,9 +139,19 @@ class Scene3D {
       const p0 = new THREE.Vector3().setFromMatrixPosition(o.parent.matrixWorld);
       const local = dir.clone().add(p0).applyMatrix4(inv);
       const from = home.clone().add(local);
-      this.parts.push({ obj: o, stage, home, from, delay: seen.size % 7 * 0.05, ghost: 1, ghostTo: 1 });
+      // 解体の単位：CAD の階層で上から 4 段目まで（例 Overall / ShootingRobot / 0_carriage / 1_caster）
+      const names = []; for (let q = o; q && q !== this.root; q = q.parent) if (q.name.includes('|')) names.unshift(q.name);
+      const unit = names.slice(0, cfg.explodeDepth || 4).join(' / ') || o.uuid;
+      this.parts.push({ obj: o, stage, home, from, unit, delay: seen.size % 7 * 0.05, ghost: 1, ghostTo: 1, x: 0 });
       seen.add(o);
     });
+    this.units = new Map();
+    for (const p of this.parts) {
+      p.box = new THREE.Box3().setFromObject(p.obj); // 組み上がった位置での範囲（構図の計算に使う）
+      if (!this.units.has(p.unit)) this.units.set(p.unit, new THREE.Box3());
+      this.units.get(p.unit).union(p.box);
+    }
+    this.keep = null;
     this.applyBuild(Infinity, true);
     // 機構アニメーション
     this.mechs = {};
@@ -154,6 +171,7 @@ class Scene3D {
   // ---- ステップの反映 ----
   apply(step, instant) {
     if ('focus' in step) this.setFocus(step.focus, instant, step.ghost);
+    if ('keep' in step) this.setKeep(step.keep, instant);
     const ms = instant ? 0 : step.flyMs ?? 1600;
     if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], ms);
     else if (step.shot) this.flyTo(this.autoShot(step), ms); // ショット未作成：注目部品（なければ全体）が入る位置へ
@@ -167,23 +185,55 @@ class Scene3D {
     const box = new THREE.Box3();
     const focus = step.focus == null ? null : [].concat(step.focus);
     if (focus) {
-      for (const p of this.parts) if (focus.includes(p.obj.userData.group)) box.expandByObject(p.obj);
+      for (const p of this.parts) if (focus.includes(p.obj.userData.group)) box.union(p.box);
       for (const f of focus) if (this.mechs[f]) box.union(this.mechs[f].envelope);
     }
+    if (box.isEmpty() && this.keep) for (const p of this.parts) if (this.keep.has(p.obj.userData.group)) box.union(p.box);
     if (box.isEmpty()) box.setFromObject(this.root);
     const c = box.getCenter(new THREE.Vector3());
     const rad = box.getSize(new THREE.Vector3()).length() / 2;
     const fov = 30;
-    // 向き：機構があればその回転軸の方向から少し斜めに、なければ今の向きのまま
+    // 向き：機構があればその回転軸の方向（真横）から、なければ今の向きのまま
     let dir = this.camera.position.clone().sub(this.target).normalize();
     const mech = focus && focus.map((f) => this.mechs[f]).find(Boolean);
     if (mech) {
       dir = mech.n.clone();
       if (dir.dot(this.camera.position.clone().sub(c)) < 0) dir.negate();
-      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.35).add(new THREE.Vector3(0, 0.3, 0)).normalize();
     }
     const dist = (rad / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.05;
     return { pos: c.clone().addScaledVector(dir, dist).toArray(), target: c.toArray(), fov, shift: step.detour ? [0.22, 0] : [0, 0] };
+  }
+
+  // 解体：keep のグループだけ残し、他はサブアセンブリごとに外へ飛んで消える。
+  // 残す部品から遠いサブアセンブリから順に飛ばす。null で全部戻す
+  setKeep(k, instant) {
+    const set = k == null ? null : new Set([].concat(k));
+    const keepParts = set ? this.parts.filter((p) => set.has(p.obj.userData.group)) : [];
+    if (set && !keepParts.length) { console.warn('[scene3d] keep のグループに部品がありません:', k); return; }
+    this.keep = set;
+    const kc = new THREE.Box3();
+    for (const p of keepParts) kc.union(p.box);
+    const center = set ? kc.getCenter(new THREE.Vector3()) : this.center;
+    const units = [...this.units.entries()].map(([u, b]) => [u, b.getCenter(new THREE.Vector3())]);
+    units.sort((a, b) => b[1].distanceTo(center) - a[1].distanceTo(center));
+    const rank = new Map(units.map(([u], i) => [u, i / Math.max(1, units.length - 1)]));
+    const t0 = performance.now(), spread = cfg.explodeMs ?? 2400;
+    for (const p of this.parts) {
+      const out = set && !set.has(p.obj.userData.group) ? 1 : 0;
+      if (out && !p.away) {
+        const uc = this.units.get(p.unit).getCenter(new THREE.Vector3());
+        const dir = uc.sub(center); dir.y = Math.max(dir.y, 0) + dir.length() * 0.5;
+        if (dir.lengthSq() < 1e-9) dir.set(0, 1, 0);
+        dir.normalize().multiplyScalar(this.size * 0.9);
+        const inv = new THREE.Matrix4().copy(p.obj.parent.matrixWorld).invert();
+        const p0 = new THREE.Vector3().setFromMatrixPosition(p.obj.parent.matrixWorld);
+        p.away = dir.add(p0).applyMatrix4(inv);
+      }
+      if (out === p.xTo && !instant) continue;
+      p.xTo = out;
+      if (instant) { p.x = out; p.xAnim = null; }
+      else p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : 0), ms: out ? 1100 : 900, from: p.x };
+    }
   }
 
   setMech(name) {
@@ -228,9 +278,12 @@ class Scene3D {
   placePart(p) {
     const k = p.k ?? 1;
     p.obj.position.lerpVectors(p.from, p.home, k);
-    p.obj.visible = k > 0.001 && (p.ghost ?? 1) > 0.004;
-    p.obj.material.opacity = Math.min(1, k * 1.5) * (p.ghost ?? 1);
-    if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * (p.ghost ?? 1);
+    const x = p.x || 0;                                   // 解体で飛んでいく量（0〜1）
+    if (x > 0 && p.away) p.obj.position.addScaledVector(p.away, x * x);
+    const fade = (p.ghost ?? 1) * (1 - Math.min(1, Math.max(0, (x - 0.35) / 0.65)));
+    p.obj.visible = k > 0.001 && fade > 0.004;
+    p.obj.material.opacity = Math.min(1, k * 1.5) * fade;
+    if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * fade;
   }
 
   // ghost: 注目以外の部品の濃さ（既定 0.12、0 で消す）
@@ -266,6 +319,12 @@ class Scene3D {
         const t = Math.min(1, Math.max(0, (now - p.anim.t0) / p.anim.ms));
         p.k = p.anim.from + (p.target - p.anim.from) * easeBack(t);
         if (t >= 1) { p.k = p.target; p.anim = null; }
+        moving = true;
+      }
+      if (p.xAnim) {
+        const t = Math.min(1, Math.max(0, (now - p.xAnim.t0) / p.xAnim.ms));
+        p.x = p.xAnim.from + (p.xTo - p.xAnim.from) * t;
+        if (t >= 1) p.xAnim = null;
         moving = true;
       }
       const g0 = p.ghost ?? 1;
@@ -444,7 +503,7 @@ if (cfg) {
     if (!on) { S.setMech(null); S._last = null; return; }
     // そのステップまでの指定を積み重ねる（書いていない項目は前のステップを引き継ぐ）
     const st = {};
-    for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs']) if (key in s.steps[i]) st[key] = s.steps[i][key];
+    for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep']) if (key in s.steps[i]) st[key] = s.steps[i][key];
     const cur = s.steps[Deck.k];
     // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）
     for (const key of ['mech', 'ghost', 'detour']) if (key in cur) st[key] = cur[key];

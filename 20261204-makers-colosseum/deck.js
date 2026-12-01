@@ -6,6 +6,11 @@
    - at / dur：発表開始からの予定時刻と長さ（秒）。発表者画面のペース表示に使う
    - notes：原稿（README の原稿欄）。HTML 可
    ========================================================================== */
+// 3D の部品指定：Inventor のインスタンス名（例 'ball:3'）を、1_loading-and-muzzle の中のものに限って照合する正規表現にする
+function inLoader(...names) {
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return names.map((n) => '\\|' + esc(n) + ' / (.* / )?1_loading-and-muzzle\\|');
+}
 window.DECK = {
   id: '20261204-makers-colosseum',
   title: '対戦型ロボットシューティングゲーム',
@@ -45,8 +50,9 @@ window.DECK = {
     // ---- 5〜8 は 1 つの 3D 空間（DECK.scene）をカメラが移動する ----
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
       steps: [
-        { label: '3D空間へ：ロボットが倍速クランクまで組み上がる', shot: 'robot', build: 4, focus: null, buildFrom: 0, shotFrom: 'far' },
-        { label: '寄り道：倍速クランクに寄る（GT-8〜12 だけ残して動かす）', detour: 'crank', shot: 'crank', focus: 'crank', ghost: 0, mech: 'crank' },
+        { label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
+        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: 'firing', flyMs: 3200 },
+        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'crank'], focus: 'crank', mech: 'crank', flyMs: 1600 },
         { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
         { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
         { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
@@ -115,6 +121,19 @@ window.DECK = {
     ],
     groups: {
       crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
+      firing: inLoader(
+        'M3-CapScrew-L20:2', 'M3-CapScrew-L6:16', 'M3-CapScrew-L6:17',
+        '1000KV Brushless Motor:3', '1000KV Brushless Motor:4',
+        'Ar27_GT-77_3D:1', 'Ar27_GT-77_3D:2', 'Ar27_GT-3_3D:2', 'ball:3',
+        'SFL686ZZ:1', 'SFL686ZZ:2', 'SFL686ZZ:3', 'SFL686ZZ:4',
+        'Ar27_GT-13_AR:1', 'Ar27_GT-13_AR:2',
+        'Ar27_GT-15_PP:1', 'Ar27_GT-15_PP:2', 'Ar27_GT-16_PP:1', 'Ar27_GT-16_PP:2',
+        'Ar27_GT-17_AP:1', 'Ar27_GT-17_AP:2', 'Spacer_M3-D6-L15:1', 'Spacer_M3-D6-L15:2',
+        'Ar27_GT-19_3D:1', 'Ar27_GT-19_3D:2', 'Ar27_GT-20_3D:1', 'Ar27_GT-20_3D:2',
+        'Ar27_GT-22_3D-2:1',
+        // 'Ar27_GT-25_3D:1' は STEP に入っていない
+      ),
     },
     assembly: [],
     edges: true,
