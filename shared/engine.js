@@ -23,6 +23,25 @@
   // ------------------------------------------------------------------------
   // 設定（localStorage。発表者画面と共有）
   // ------------------------------------------------------------------------
+  // media.csv → { 場所: ファイル }。1行目は見出し。# で始まる行と空行は無視。"..." の囲みに対応
+  function parseMediaCsv(text) {
+    const map = {};
+    const rows = text.replace(/^﻿/, '').split(/\r?\n/);
+    rows.slice(1).forEach((line) => {
+      if (!line.trim() || line.trim().startsWith('#')) return;
+      const cells = []; let cur = '', q = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true; else if (c === ',') { cells.push(cur); cur = ''; } else cur += c;
+      }
+      cells.push(cur);
+      const key = (cells[0] || '').trim(), file = (cells[1] || '').trim();
+      if (key && file) map[key] = file;
+    });
+    return map;
+  }
+
   function makeStore(key, defaults) {
     const read = () => { try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(key) || '{}')); } catch { return Object.assign({}, defaults); } };
     const subs = [];
@@ -209,7 +228,10 @@
 
       document.body.classList.add('mode-' + MODE);
       this.buildViewport();
-      this.markMissingMedia();
+      this.mediaReady = this.loadMedia().then(() => {
+        this.markMissingMedia();
+        if (this._started && this.slide.el.querySelector('[data-media]')) this.goto(this.i, this.k, { dir: 0, replay: true });  // 表示中のスライドの動画を読み込み後に再生し直す
+      });
       this.applyDemo();
       this.store.on(() => this.applyDemo());
 
@@ -247,13 +269,30 @@
       };
       addEventListener('resize', fit); fit();
     },
+    // 素材は元のファイル名のまま media/ に置き、どこに使うかは media/media.csv（場所,ファイル,…）で決める。
+    // HTML 側は data-media="場所" と書く。
+    async loadMedia() {
+      const els = $$('[data-media]');
+      if (!els.length) return;
+      let map = {};
+      try {
+        const res = await fetch('media/media.csv', { cache: 'no-cache' });
+        if (res.ok) map = parseMediaCsv(await res.text());
+      } catch (e) { console.warn('media.csv を読めませんでした', e); }
+      this.mediaMap = map;
+      els.forEach((el) => {
+        const f = map[el.dataset.media];
+        if (f) el.src = 'media/' + f.split('/').map(encodeURIComponent).join('/');
+      });
+    },
     markMissingMedia(root = document) {
       const mark = (el) => {
         const box = el.closest('.media') || el.parentElement;
         box.classList.add('missing');
-        box.dataset.missing = (el.getAttribute('src') || '').split('/').pop();
+        box.dataset.missing = el.getAttribute('src') ? decodeURIComponent(el.getAttribute('src').split('/').pop()) : el.dataset.media + '（media.csv に未登録）';
       };
-      $$('.slide img', root).forEach((img) => {
+      $$('.slide [data-media]:not([src])', root).forEach(mark);
+      $$('.slide img[src]', root).forEach((img) => {
         if (img.complete && img.naturalWidth === 0) mark(img);
         img.addEventListener('error', () => mark(img));
       });
