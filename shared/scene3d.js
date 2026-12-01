@@ -192,7 +192,7 @@ class Scene3D {
     if (box.isEmpty() && this.keep) for (const p of this.parts) if (this.keep.has(p.obj.userData.group)) box.union(p.box);
     if (box.isEmpty()) box.setFromObject(this.root);
     const c = box.getCenter(new THREE.Vector3());
-    const rad = box.getSize(new THREE.Vector3()).length() / 2;
+    const rad0 = box.getSize(new THREE.Vector3()).length() / 2;
     // ortho：画角を極小にして遠くから撮る＝実質の平行投影（透視からなめらかに移れる）
     const fov = step.ortho ? ORTHO_FOV : 30;
     // 向き：機構があればその回転軸の方向（真横）から、なければ今の向きのまま
@@ -203,6 +203,13 @@ class Scene3D {
       if (dir.dot(this.camera.position.clone().sub(c)) < 0) dir.negate();
     }
     if (step.view) dir = new THREE.Vector3().fromArray(step.view).normalize(); // view：注視点から見たカメラの向き（モデル座標）
+    // 画面に収める大きさは、見る向きに垂直な広がりで測る（奥行きは数えない）。手前に出る分だけ少し余裕を見る
+    let rad = 0;
+    for (let i = 0; i < 8; i++) {
+      const q = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(c);
+      rad = Math.max(rad, q.clone().addScaledVector(dir, -q.dot(dir)).length());
+    }
+    rad = Math.min(rad * 1.1, rad0);
     const dist = (rad / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.05;
     return { pos: c.clone().addScaledVector(dir, dist).toArray(), target: c.toArray(), fov, shift: step.detour ? [0.22, 0] : [0, 0] };
   }
