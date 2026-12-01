@@ -14,6 +14,8 @@ const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function inSub(sub, names) { return names.map((n) => '(\\||/ )' + escRe(n) + ' / (.* / )?' + escRe(sub) + '\\|'); }
 // 0_gun-turret.iam の Z+ の向き（モデル座標。砲塔は全体の座標から 4.6° 回っている）。弾倉・歯車の回転軸もこの向き
 const TURRET_Z = [0.0795, 0, 0.9968];
+// 装填のアニメーションの弾倉の回転（回転/秒。負で Z+ 面から見て右回り）。モータはこの 15 倍
+const MAG = -0.1;
 const inLoader =(...names) => inSub('1_loading-and-muzzle', names);
 const inMagazine = (...names) => inSub('1_magazine', names);
 // サブアセンブリ（例 '1_magazine:1'）の中の部品すべて
@@ -182,17 +184,19 @@ window.DECK = {
         pushed: ['ball:3'],                // ラックに押され、いちばん先まで行ったところに置いていかれる
       },
       // 装填：モータ（GT-63）→ GT-38（大）→ GT-65・かさ歯車／GT-38（小）→ 弾倉の内歯車 GT-37（GT-1 と一緒に回る）。
-      // 弾倉は Z+ 面から見て右回り。回転比は歯車の大きさ（CAD の寸法）から見積もったもの。
+      // 弾倉は Z+ 面から見て右回り。
+      // 歯数（CAD から数えた）：GT-63 14、GT-38 30/12、GT-37 内歯車 84、GT-65 12 → モータ : 弾倉 = 30/14 × 84/12 = 15 : 1（設計どおり）
+      // 回転の速さは弾倉（MAG 回転/秒）を基準に、歯数の比で決める
       // 玉は弾倉と一緒に上がり、いちばん上で弾倉の中心（ball:3 の位置）へ落ちる
       loading: {
         type: 'gear-train', axis: TURRET_Z,
         rotors: [
-          { parts: ['Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'], center: [-13.7, 722.5, 78.5], rate: -0.12 },
-          { parts: ['Ar27_GT-38_PP:1'], center: [53.04, 700.7, 125.83], rate: -1.04 },
-          { parts: ['Ar27_GT-63_3D:1'], center: [29.37, 726.66, 128.02], rate: 2.05 },
-          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.28, 700.66, 137.7], rate: 2.43 },
+          { parts: ['Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'], center: [-13.7, 722.5, 78.5], rate: MAG },
+          { parts: ['Ar27_GT-38_PP:1'], center: [53.04, 700.7, 125.83], rate: MAG * 84 / 12 },              // 内歯車とかみ合う：同じ向き
+          { parts: ['Ar27_GT-63_3D:1'], center: [29.37, 726.66, 128.02], rate: -MAG * 84 / 12 * 30 / 14 },  // モータ
+          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.28, 700.66, 137.7], rate: -MAG * 84 / 12 * 30 / 12 },
         ],
-        balls: { parts: ['ball:2', 'ball:5'], center: [-13.7, 722.5, 78.5], rate: -0.12, land: 'ball:3', hide: ['ball:3'] },
+        balls: { parts: ['ball:2', 'ball:5'], center: [-13.7, 722.5, 78.5], rate: MAG, land: 'ball:3', hide: ['ball:3'] },
       },
     },
   },
