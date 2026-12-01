@@ -6,7 +6,7 @@ import pathlib, shutil
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 SKIP_DIRS = {"tools", "firmware", "dist", ".git", ".wrangler", "node_modules"}
-SKIP_FILES = {"README.md", ".gitignore", "serve.ps1", "start.bat", "start.command"}
+SKIP_FILES = {"README.md", ".gitignore", ".gitattributes", "serve.ps1", "start.bat", "start.command", "wrangler.jsonc"}
 
 if DIST.exists():
     shutil.rmtree(DIST)
