@@ -72,7 +72,7 @@ window.DECK = {
         // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
         { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の羽根に押された玉が上で中心へ落ちて装填される。倍速クランクも同時に回る', shot: 'loading', focus: null,
           pale: ['firing', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
-        { id: 'onemotor', label: '寄り道：1モータで送りと装填まで（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
+        { id: 'onemotor', label: '寄り道：送り＋装填を同期（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
@@ -187,7 +187,7 @@ window.DECK = {
       },
       // 装填：モータ（GT-63）→ GT-38（大）→ GT-65・かさ歯車／GT-38（小）→ 弾倉の内歯車 GT-37（GT-1 と一緒に回る）。
       // 弾倉は Z+ 面から見て右回り。
-      // 歯数（CAD から数えた）：GT-63 14、GT-38 30/12、GT-37 内歯車 84、GT-65 12 → モータ : 弾倉 = 30/14 × 84/12 = 15 : 1（設計どおり）
+      // 歯数（CAD から数えた）：GT-63 14、GT-38 30/12、GT-37 内歯車 84、GT-65 12 → モータ : 弾倉 = 30/14 × 84/12 = 15 : 1（15:1 は固定。干渉しない範囲でモジュール最大に調整した結果）
       // 回転の速さは弾倉（MAG 回転/秒）を基準に、歯数の比で決める
       // 玉は弾倉と一緒に上がり、いちばん上で弾倉の中心（ball:3 の位置）へ落ちる
       loading: {
@@ -237,7 +237,7 @@ window.DECK = {
   };
 
   // ---- 5. 歯車列の最適化（gearcore.js を実際に回す） ----
-  // 採用した解。null のときは成立解のうち余裕（score）が最大のものを表示する。
+  // 採用した解。null のときは成立解のうちモジュールが最大のもの（同じなら余裕 score が大きいもの）を表示する。
   //   例: { m1: 1.5, m2: 1.5, zr: 14, zb: 16, zg1: 40, zg2: 40, zy: 105 }
   const GEAR_PICK = null;
 
@@ -265,7 +265,8 @@ window.DECK = {
         const hit = R.find((r) => ['m1', 'm2', 'zr', 'zb', 'zg1', 'zg2', 'zy'].every((k) => r[k] === GEAR_PICK[k] || (k === 'zr' && r.zrList.includes(GEAR_PICK.zr))));
         if (hit) return Object.assign({}, hit, { zr: GEAR_PICK.zr });
       }
-      return R.reduce((a, b) => (b.score > a.score ? b : a));
+      const mod = (r) => Math.min(r.m1, r.m2);
+      return R.reduce((a, b) => (mod(b) > mod(a) || (mod(b) === mod(a) && b.score > a.score) ? b : a));
     },
     // 1 つの解を SVG に描く
     layout(r, svg) {
@@ -313,7 +314,7 @@ window.DECK = {
       };
       this.raf = requestAnimationFrame(f);
     },
-    // 寄り道に入ったときの演出：現行設計（9:1）→ 探索 → 採用解（15:1）
+    // 寄り道に入ったときの演出：15:1 は固定 → 干渉しない組み合わせを探索 → モジュール最大の解
     play(el, instant) {
       const svg = el.querySelector('.gears');
       const $ = (s) => el.querySelector(s);
@@ -324,8 +325,6 @@ window.DECK = {
       if (!G) return;
       this.precompute();
       const S = this.search;
-      const old = { m1: 1.2, m2: 1.2, zr: 12, zb: 15, zg1: 35, zg2: 35, zy: 135 };
-      const ref = G.FIG2_REFERENCE.center;
       const showFinal = () => {
         const p = this.pick();
         if (!p) { verdict.textContent = '探索中…'; this.seq = setTimeout(showFinal, 400); return; }
@@ -333,23 +332,21 @@ window.DECK = {
         this.spin(svg, 260);
         const rv = p.ratio;
         ratio.textContent = (Math.round(rv * 10) / 10) + ' : 1';
-        verdict.textContent = '目標 15 : 1 を満たす'; verdict.classList.add('ok');
+        verdict.textContent = `モジュール最大 m${p.m1 === p.m2 ? p.m1 : p.m1 + ' / ' + p.m2}`; verdict.classList.add('ok');
         bar.style.width = '100%';
         tried.textContent = (S ? S.total : 0).toLocaleString();
         found.textContent = (S ? S.results.length : 0).toLocaleString();
         const li = document.createElement('li');
         li.className = 'pick';
-        li.textContent = `採用  m${p.m1}  赤${p.zr} 青${p.zb} 緑${p.zg1}${p.layered ? '/' + p.zg2 : ''} 黄${p.zy}`;
+        li.textContent = `採用  m${p.m1}${p.m1 === p.m2 ? '' : '/' + p.m2}  赤${p.zr} 青${p.zb} 緑${p.zg1}${p.layered ? '/' + p.zg2 : ''} 黄${p.zy}`;
         ticker.prepend(li);
       };
       ticker.innerHTML = '';
       verdict.classList.remove('ok');
       if (instant) { showFinal(); return; }
-      // ① 現行設計
-      this.layout({ m1: old.m1, m2: old.m2, zr: old.zr, zb: old.zb, zg1: old.zg1, zg2: old.zg2, zy: old.zy,
-        centers: { R: ref.red, B: ref.blue, G: ref.green, Y: [0, 0] } }, svg);
-      this.spin(svg, 260);
-      ratio.textContent = '9 : 1'; verdict.textContent = '現行：目標 15 : 1 に届かない';
+      // ① 15:1 は固定。ここから干渉しない組み合わせを探す
+      svg.innerHTML = '';
+      ratio.textContent = '15 : 1'; verdict.textContent = '固定';
       bar.style.width = '0%'; tried.textContent = '0'; found.textContent = '0';
       // ② 探索の早送り（成立解を次々に描く）
       this.seq = setTimeout(() => {
@@ -372,7 +369,7 @@ window.DECK = {
             this.layout(r, svg);
             const li = document.createElement('li');
             li.className = 'ok';
-            li.textContent = `✓ m${r.m1}  赤${r.zr} 青${r.zb} 緑${r.zg1}${r.layered ? '/' + r.zg2 : ''} 黄${r.zy}  比 ${r.ratio.toFixed(2)}`;
+            li.textContent = `✓ m${r.m1}${r.m1 === r.m2 ? '' : '/' + r.m2}  赤${r.zr} 青${r.zb} 緑${r.zg1}${r.layered ? '/' + r.zg2 : ''} 黄${r.zy}`;
             ticker.prepend(li);
             while (ticker.children.length > 14) ticker.lastChild.remove();
           }
