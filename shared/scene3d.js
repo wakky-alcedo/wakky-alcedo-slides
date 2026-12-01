@@ -176,7 +176,7 @@ class Scene3D {
     if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], ms);
     else if (step.shot) this.flyTo(this.autoShot(step), ms); // ショット未作成：注目部品（なければ全体）が入る位置へ
     if (step.build != null) this.applyBuild(step.build, instant);
-    this.setMech(step.mech);
+    this.setMech(step.mech, ms); // カメラが寄り終わってから回し始める
     this.dirty = true;
   }
 
@@ -236,11 +236,11 @@ class Scene3D {
     }
   }
 
-  setMech(name) {
+  setMech(name, delay = 0) {
     const m = (name && this.mechs[name]) || null;
-    if (m === this.mech) { if (m && Deck._replaying) m.t0 = performance.now(); return; }
+    if (m === this.mech) { if (m && Deck._replaying) { m.t0 = performance.now() + delay; m.reset(); } return; }
     this.mech = m;
-    if (m) m.t0 = performance.now();
+    if (m) { m.t0 = performance.now() + delay; m.reset(); }
   }
 
   flyTo(shot, ms) {
@@ -440,10 +440,23 @@ class DoubleSpeedCrank {
       const o = find(m.parts[k]);
       this.nodes[k] = { o, pos: o.position.clone(), quat: o.quaternion.clone(), scl: o.scale.clone(), world: o.matrixWorld.clone() };
     }
+    // ラックと一緒に動く部品（withRack）と、ラックに押されて先端で置いていかれる部品（pushed）。インスタンス名で指定
+    const findInst = (nm) => { let o = null; S.root.traverse((x) => { if (!o && (x.userData.cadName || '').split('|')[1] === nm) o = x; }); if (!o) throw new Error('部品が見つかりません: ' + nm); return o; };
+    this.withRack = []; this.pushed = [];
+    for (const [list, names] of [[this.withRack, m.withRack || []], [this.pushed, m.pushed || []]]) for (const nm of names) {
+      const o = findInst(nm); o.updateMatrixWorld(true);
+      this.nodes[nm] = { o, world: o.matrixWorld.clone() };
+      list.push(nm);
+    }
+    this.push = null; // 押された部品の移動量（いちばん先まで行ったところに残る）
     // ピニオンの回る向き：固定ラックに接する点が止まるように（ω = -v·(e1·(n×c))/|c|²）
     const fixed = new THREE.Box3().setFromObject(find(m.parts.fixedRack)).getCenter(new THREE.Vector3());
     const c = this.e2.clone().multiplyScalar(Math.sign(fixed.clone().sub(this.G).dot(this.e2)) * this.rp);
     this.spin = -this.e1.dot(new THREE.Vector3().crossVectors(this.n, c)) / c.lengthSq();
+    // 押す向き：ラックが CAD の位置から離れていく向き
+    let smin = Infinity, smax = -Infinity;
+    for (let i = 0; i < 360; i++) { const v = this.tip((i / 360) * Math.PI * 2)[0] - this.gx; smin = Math.min(smin, v); smax = Math.max(smax, v); }
+    this.pushSign = Math.abs(smin) > Math.abs(smax) ? -1 : 1;
     // 動く範囲（自動の構図に使う）
     this.envelope = new THREE.Box3();
     for (let i = 0; i < 16; i++) {
@@ -469,6 +482,11 @@ class DoubleSpeedCrank {
     this.set('rod', mv(pin.clone().sub(this.P0), 1).multiply(rot(this.P0, rodA)));
     this.set('pinion', mv(this.e1, s).multiply(rot(this.G, this.spin * s)));
     this.set('rack', mv(this.e1, 2 * s));
+    for (const k of this.withRack) this.set(k, mv(this.e1, 2 * s));
+    // 押す向き（ラックがピニオンの CAD 位置から動く向き）に、これまででいちばん先まで行った位置
+    if (this.push == null) this.push = 2 * s;
+    this.push = this.pushSign * Math.max(this.pushSign * this.push, this.pushSign * 2 * s);
+    for (const k of this.pushed) this.set(k, mv(this.e1, this.push));
     return s;
   }
   set(k, D) {
@@ -476,8 +494,8 @@ class DoubleSpeedCrank {
     const m = new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(D).multiply(n.world);
     m.decompose(o.position, o.quaternion, o.scale);
   }
-  update(sec) { this.pose(this.thRest + sec * (this.rpm / 60) * Math.PI * 2); }
-  reset() { this.pose(this.thRest); } // 止まっているときも、先端をピニオンに合わせた姿勢
+  update(sec) { if (sec <= 0) { this.push = null; sec = 0; } this.pose(this.thRest + sec * (this.rpm / 60) * Math.PI * 2); }
+  reset() { this.push = null; this.pose(this.thRest); } // 止まっているときも、先端をピニオンに合わせた姿勢
 }
 
 function easeBack(t) { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }

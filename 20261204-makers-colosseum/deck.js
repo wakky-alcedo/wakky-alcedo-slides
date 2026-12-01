@@ -51,8 +51,8 @@ window.DECK = {
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
       steps: [
         { label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
-        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: 'firing', flyMs: 3200 },
-        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'crank'], focus: 'crank', mech: 'crank', flyMs: 1600 },
+        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed'], flyMs: 3200 },
+        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', flyMs: 1600 },
         { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
         { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
         { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
@@ -121,6 +121,7 @@ window.DECK = {
     ],
     groups: {
       crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
       // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
         'M3-CapScrew-L20:2', 'M3-CapScrew-L6:16', 'M3-CapScrew-L6:17',
@@ -151,6 +152,8 @@ window.DECK = {
         pin: [-12.597, 723.413, 145.253],     // GT-12 と GT-11 をつなぐ穴
         rodEnd: [-12.612, 700.622, 89.575],   // GT-11 の先端の穴（CAD 上の位置）
         pinionCenter: [-6.02, 700.662, 120.515], pinionRadius: 5.3,
+        withRack: ['Ar27_GT-22_3D-2:1'],   // ラックと一緒に動く
+        pushed: ['ball:3'],                // ラックに押され、いちばん先まで行ったところに置いていかれる
       },
     },
   },
