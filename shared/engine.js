@@ -173,15 +173,24 @@
   //   data-segs="0:0-8.5, 2:8.5-15.2, 4:15.2-end"  → ステップ番号:開始-終了（秒）
   //   data-play="enter"  → スライドに入ったら頭から再生（loop 属性があればループ）
   // ------------------------------------------------------------------------
-  function parseSegs(v) {
+  //   ステップ番号の代わりにステップの名前（deck.js の steps[].id）も書ける：data-segs="rail:0-6, yaw:6-12"
+  function parseSegs(v, slide) {
     if (v._segs) return v._segs;
     const m = {};
     (v.dataset.segs || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => {
       const [k, r] = s.split(':');
       const [a, b] = r.split('-');
-      m[+k] = [parseFloat(a) || 0, b === 'end' ? Infinity : parseFloat(b)];
+      m[stepIndex(slide, k)] = [parseFloat(a) || 0, b === 'end' ? Infinity : parseFloat(b)];
     });
     return (v._segs = m);
+  }
+  // ステップの指定（番号 or 名前）→ 番号。名前が見つからなければコンソールに出して「出さない」扱い
+  function stepIndex(slide, v) {
+    v = String(v).trim();
+    if (/^-?\d+$/.test(v)) return +v;
+    const j = slide ? slide.steps.findIndex((st) => st.id === v) : -1;
+    if (j < 0) { console.warn('ステップ名が見つからない:', (slide && slide.id) + '.' + v); return Infinity; }
+    return j;
   }
   function playSeg(v, seg) {
     clearTimeout(v._stopT);
@@ -247,8 +256,12 @@
       }
 
       // ハッシュから復帰
+      // #s=moves&k=rail（名前）でも #s=2&k=1（番号）でもよい
       const h = new URLSearchParams(location.hash.slice(1));
-      this.goto(+(h.get('s') || 0), +(h.get('k') || 0), { dir: 0 });
+      const hs = h.get('s') || '0', hk = h.get('k') || '0';
+      const si = /^\d+$/.test(hs) ? +hs : Math.max(0, this.slides.findIndex((x) => x.id === hs));
+      const ki = stepIndex(this.slides[si], hk);
+      this.goto(si, ki === Infinity ? 0 : ki, { dir: 0 });
 
       this.bindKeys();
       this.buildControls();
@@ -322,7 +335,7 @@
       this._started = true;
       this.render(changed, !!opt.replay);
       if (!IS_PREVIEW) {
-        history.replaceState(null, '', '#s=' + this.i + '&k=' + this.k);
+        history.replaceState(null, '', '#s=' + this.slide.id + '&k=' + (this.step.id || this.k));
         this.broadcast();
       }
       this.listeners.forEach((f) => f(this));
@@ -354,11 +367,12 @@
       this.slides.forEach((o) => o.el && o.el.classList.toggle('active', o === s));
       el.classList.toggle('instant', instant || IS_PREVIEW);
       el.dataset.step = k;
+      el.dataset.stepName = step.id || '';
       el.dataset.detour = step.detour || '';
       // 段階表示
       $$('[data-in],[data-out],[data-only]', el).forEach((n) => {
-        const a = n.dataset.only != null ? +n.dataset.only : (n.dataset.in != null ? +n.dataset.in : 0);
-        const b = n.dataset.only != null ? a + 1 : (n.dataset.out != null ? +n.dataset.out : Infinity);
+        const a = n.dataset.only != null ? stepIndex(s, n.dataset.only) : (n.dataset.in != null ? stepIndex(s, n.dataset.in) : 0);
+        const b = n.dataset.only != null ? a + 1 : (n.dataset.out != null ? stepIndex(s, n.dataset.out) : Infinity);
         const on = k >= a && k < b;
         if (replay && a === k) { n.classList.remove('shown'); void n.offsetWidth; }
         n.classList.toggle('shown', on);
@@ -387,7 +401,7 @@
     media(el, k, slideChanged, replay, instant) {
       $$('video', el).forEach((v) => {
         if (v.classList.contains('cam-video')) return;
-        const segs = parseSegs(v);
+        const segs = parseSegs(v, this.slide);
         if (v.dataset.play === 'enter') {
           if (IS_PREVIEW) { v.pause(); return; }
           if (slideChanged || replay) { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); }

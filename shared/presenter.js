@@ -116,12 +116,13 @@
     $('.now-title').textContent = `${s.no != null ? s.no + '. ' : ''}${s.title || s.id}（${state.step + 1}/${s.steps.length}）`;
     $('.plan').textContent = s.at != null ? `予定 ${fmt(s.at)}–${fmt(s.at + (s.dur || 0))}（${s.dur}秒）` : (s.hidden ? '質疑用' : '');
     $('.notes').innerHTML = s.notes || '<span class="muted">（原稿なし）</span>';
-    $('.steps').innerHTML = s.steps.map((st, j) => `<li class="${j === state.step ? 'cur' : j < state.step ? 'done' : ''}">${st.label || '（表示）'}${st.serial ? ` <code>${st.serial}</code>` : ''}${st.detour ? ' <span class="tag">寄り道</span>' : ''}</li>`).join('');
+    $('.steps').innerHTML = s.steps.map((st, j) => `<li class="${j === state.step ? 'cur' : j < state.step ? 'done' : ''}">${st.id ? `<span class="sid">${s.id}.${st.id}</span> ` : ''}${st.label || '（表示）'}${st.serial ? ` <code>${st.serial}</code>` : ''}${st.detour ? ' <span class="tag">寄り道</span>' : ''}</li>`).join('');
     if (nx) {
       const ns = slides[nx.i], st = ns.steps[nx.k];
+      const sid = st.id ? `<span class="sid">${ns.id}.${st.id}</span> ` : '';
       $('.next-text').innerHTML = nx.i === state.slide
-        ? `<b>${st.label || '次の表示'}</b>${st.serial ? `<code>${st.serial}</code>` : ''}`
-        : `<span class="muted">次のスライドへ →</span> <b>${ns.no != null ? ns.no + '. ' : ''}${ns.title}</b>${st.label ? `<br>${st.label}` : ''}`;
+        ? `${sid}<b>${st.label || '次の表示'}</b>${st.serial ? `<code>${st.serial}</code>` : ''}`
+        : `<span class="muted">次のスライドへ →</span> <b>${ns.no != null ? ns.no + '. ' : ''}${ns.title}</b>${st.label ? `<br>${sid}${st.label}` : ''}`;
       post(pvNext, nx.i, nx.k);
     } else {
       $('.next-text').innerHTML = '<span class="muted">最後のスライドです</span>';

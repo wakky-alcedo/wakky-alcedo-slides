@@ -48,11 +48,11 @@
   <header class="sh"><h2 class="sh-ja">動く、かわす、ねらい撃つ</h2></header>
   <div class="robot-view frame-ink">
     <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
-    <div class="media only-nodemo"><video data-media="02-robot" data-segs="1:0-end"></video></div>
+    <div class="media only-nodemo"><video data-media="02-robot" data-segs="rail:0-end"></video></div>
     <span class="cap">ロボット</span>
   </div>
   <div class="ctrl-view frame-ink">
-    <div class="media"><video data-media="02-controller" data-segs="1:0-6,2:6-12,3:12-18,4:18-end"></video></div>
+    <div class="media"><video data-media="02-controller" data-segs="rail:0-6,yaw:6-12,speed:12-18,fire:18-end"></video></div>
     <span class="cap">コントローラ</span>
   </div>
 </section>
@@ -83,11 +83,11 @@
     <span class="sticker prev-tag">前回：空間リズムゲーム</span>
   </div>
   <div class="concepts">
-    <div class="cc rise" data-in="1">
+    <div class="cc rise" data-in="touch">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 88V46a7 7 0 0 1 14 0v-8a7 7 0 0 1 14 0v4a7 7 0 0 1 14 0v6a7 7 0 0 1 14 0v22c0 12-8 20-20 20H46C38 90 30 86 30 88Z" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M44 46V18a7 7 0 0 1 14 0v28" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M12 22l10 6M10 40h12M16 6l8 10" stroke="var(--orange)" stroke-width="6" stroke-linecap="round"/></svg>
       <div><small>テレビゲームとちがって</small><b>現物に触れる体験</b></div>
     </div>
-    <div class="cc rise" data-in="2">
+    <div class="cc rise" data-in="family">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="28" r="14" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M10 88c0-20 10-34 24-34s24 14 24 34Z" fill="var(--orange)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><circle cx="72" cy="46" r="10" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M54 88c0-14 7-24 18-24s18 10 18 24Z" fill="var(--mustard)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/></svg>
       <div><small>ひとりで遊ぶのではなく</small><b>親子など複数人で遊べる</b></div>
     </div>
@@ -98,7 +98,7 @@
      5. ロボット：機械（1:25–1:45）
      =================================================================== -->
 <section class="slide scene-slide s-mech" data-id="mech">
-  <div class="real-view media" data-in="5"><video data-media="05-real" data-segs="5:0-end"></video><span class="sticker real-tag">実物</span></div>
+  <div class="real-view media" data-in="real"><video data-media="05-real" data-segs="real:0-end"></video><span class="sticker real-tag">実物</span></div>
   <header class="sh"><h2 class="sh-ja">装填から発射までを1台に</h2></header>
 
   <div class="detour" data-for="crank">
@@ -136,7 +136,7 @@
     <h3>基板の配線は <em>人の手</em> で</h3>
     <div class="dt-body media contain"><img data-media="06-board" alt="手で配線した基板"></div>
   </div>
-  <div class="aside-chip sticker pop" data-in="3">デバッグも AI と一緒に</div>
+  <div class="aside-chip sticker pop" data-in="debug">デバッグも AI と一緒に</div>
 </section>
 
 <!-- ===================================================================
@@ -144,8 +144,8 @@
      =================================================================== -->
 <section class="slide scene-slide s-controller" data-id="controller">
   <header class="sh"><h2 class="sh-ja">子どもでも扱えるコントローラ</h2></header>
-  <div class="callout pop" data-in="1"><b>操作は 2自由度</b>だけ<small>左右に動く・砲塔を回す</small></div>
-  <div class="callout c2 sticker pop" data-in="1">戦闘機風の操縦桿</div>
+  <div class="callout pop" data-in="dof2"><b>操作は 2自由度</b>だけ<small>左右に動く・砲塔を回す</small></div>
+  <div class="callout c2 sticker pop" data-in="dof2">戦闘機風の操縦桿</div>
 </section>
 
 <!-- ===================================================================
@@ -153,12 +153,12 @@
      =================================================================== -->
 <section class="slide scene-slide s-display" data-id="display">
   <header class="sh"><h2 class="sh-ja">ひと目でわかる、試合の状況</h2></header>
-  <ul class="hud rise" data-in="1">
+  <ul class="hud rise" data-in="hud">
     <li><span class="latin">TIME</span>残り時間</li>
     <li><span class="latin">HP</span>HP</li>
     <li><span class="latin">AMMO</span>残弾</li>
   </ul>
-  <div class="lowammo pop" data-in="2">
+  <div class="lowammo pop" data-in="lowammo">
     <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 30h18l22-18v56L28 50H10Z" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M66 26q12 14 0 28M82 16q22 24 0 48" fill="none" stroke="var(--orange)" stroke-width="7" stroke-linecap="round" class="keep-anim wave"/></svg>
     <div><b>残弾が少ないと<br>低い音で知らせる</b><small>気づかずに撃ち切ってしまう子がいたので追加</small></div>
   </div>
@@ -171,10 +171,10 @@
   <div class="media full faint"><video data-media="09-field" data-play="enter" loop></video></div>
   <header class="sh"><h2 class="sh-ja">子どもたちに遊んでもらって</h2></header>
   <ol class="lessons">
-    <li class="ls pop" data-in="0"><span class="n latin">1</span><b>工大祭の1日目は動かなかった</b><small>的が反応しない → 固定を強化</small></li>
-    <li class="ls pop" data-in="1"><span class="n latin">2</span><b>実況が大事</b></li>
-    <li class="ls pop" data-in="2"><span class="n latin">3</span><b>並んでいる人で展示を隠さない動線に</b></li>
-    <li class="ls pop" data-in="3"><span class="n latin">4</span><b>操縦桿を縦に動かす人がいた</b><small>仰角は今回つけられなかった → 次で対応</small></li>
+    <li class="ls pop" data-in="stall"><span class="n latin">1</span><b>工大祭の1日目は動かなかった</b><small>的が反応しない → 固定を強化</small></li>
+    <li class="ls pop" data-in="mc"><span class="n latin">2</span><b>実況が大事</b></li>
+    <li class="ls pop" data-in="flow"><span class="n latin">3</span><b>並んでいる人で展示を隠さない動線に</b></li>
+    <li class="ls pop" data-in="stick"><span class="n latin">4</span><b>操縦桿を縦に動かす人がいた</b><small>仰角は今回つけられなかった → 次で対応</small></li>
   </ol>
 </section>
 
@@ -188,7 +188,7 @@
     <b>青少年のための<br>科学の祭典<br>東三河大会</b>
     <span class="latin when">2027.1.23 – 1.24</span>
   </div>
-  <div class="improve rise" data-in="1">
+  <div class="improve rise" data-in="improve">
     <h3>次の改良</h3>
     <ul>
       <li><b>仰角を変えられるようにする</b></li>
@@ -248,7 +248,7 @@
         <text x="300" y="410" class="svg-note" text-anchor="middle">スイッチまで衝撃が届かない</text>
       </svg>
     </figure>
-    <figure class="tg rise" data-in="1">
+    <figure class="tg rise" data-in="fix">
       <figcaption><span class="sticker ok">対策</span>固定を強化して、衝撃をスイッチに集める</figcaption>
       <svg viewBox="0 0 600 420" aria-hidden="true">
         <rect x="40" y="350" width="520" height="34" fill="var(--tint)" stroke="var(--ink)" stroke-width="5"/>
