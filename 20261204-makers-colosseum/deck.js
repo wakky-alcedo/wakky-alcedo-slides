@@ -16,6 +16,8 @@ function inSub(sub, names) { return names.map((n) => '(\\||/ )' + escRe(n) + ' /
 const TURRET_Z = [0.0795, 0, 0.9968];
 // 装填のアニメーションの弾倉の回転（回転/秒。負で Z+ 面から見て右回り）。モータはこの 15 倍
 const MAG = -0.1;
+// GT-65（とかさ歯車・倍速クランク）の回転：弾倉 84 → GT-38 12/30 → GT-65 12
+const CRANK_RATE = -MAG * 84 / 12 * 30 / 12;
 const inLoader =(...names) => inSub('1_loading-and-muzzle', names);
 const inMagazine = (...names) => inSub('1_magazine', names);
 // サブアセンブリ（例 '1_magazine:1'）の中の部品すべて
@@ -68,8 +70,8 @@ window.DECK = {
         { id: 'gear',    label: '弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', shot: 'feeder', focus: null,
           keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], view: TURRET_Z, ortho: true },
         // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
-        { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の玉が上で中心へ落ちて装填される', shot: 'loading', focus: null,
-          pale: ['firing', 'feed', 'crank', 'gt32', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
+        { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の羽根に押された玉が上で中心へ落ちて装填される。倍速クランクも同時に回る', shot: 'loading', focus: null,
+          pale: ['firing', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
         { id: 'onemotor', label: '寄り道：1モータで送りと装填まで（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
@@ -194,9 +196,13 @@ window.DECK = {
           { parts: ['Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'], center: [-13.7, 722.5, 78.5], rate: MAG },
           { parts: ['Ar27_GT-38_PP:1'], center: [53.04, 700.7, 125.83], rate: MAG * 84 / 12 },              // 内歯車とかみ合う：同じ向き
           { parts: ['Ar27_GT-63_3D:1'], center: [29.37, 726.66, 128.02], rate: -MAG * 84 / 12 * 30 / 14 },  // モータ
-          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.28, 700.66, 137.7], rate: -MAG * 84 / 12 * 30 / 12 },
+          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.28, 700.66, 137.7], rate: CRANK_RATE },
+          // かさ歯車 12 : 12 → 倍速クランクの軸（GT-32・かさ歯車2 も同じ軸）は GT-65 と同じ速さ
+          { parts: ['かさ歯車2:1', 'Ar27_GT-32_AR:1'], axis: [-0.9968, 0, 0.0795], center: [1.44, 700.663, 154.53], rate: CRANK_RATE },
         ],
-        balls: { parts: ['ball:2', 'ball:5'], center: [-13.7, 722.5, 78.5], rate: MAG, land: 'ball:3', hide: ['ball:3'] },
+        drive: { mech: 'crank', rate: CRANK_RATE },   // 倍速クランクも同時に回す
+        // 玉は羽根（15 枚、24° おき）の間に 1 個ずつ。後ろの羽根に押される（羽根から 11.2° ＝ 玉の半径ぶん前）
+        balls: { parts: ['ball:2', 'ball:5'], center: [-13.7, 722.5, 78.5], rate: MAG, fins: 15, fin0: 18.1, gap: 11.2, land: 'ball:3', hide: ['ball:3'] },
       },
     },
   },

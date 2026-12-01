@@ -550,19 +550,34 @@ class GearTrain {
       return nm;
     };
     const centerOf = (o) => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); };
-    this.rotors = (m.rotors || []).map((r) => ({ parts: r.parts.map(add), c: P(r.center), w: r.rate * Math.PI * 2 }));
+    // rotors：軸（axis、なければ全体の axis）のまわりに rate 回転/秒
+    this.rotors = (m.rotors || []).map((r) => ({
+      parts: r.parts.map(add), c: P(r.center), w: r.rate * Math.PI * 2,
+      n: r.axis ? new THREE.Vector3().fromArray(r.axis).transformDirection(model.matrixWorld) : this.n,
+    }));
+    // drive：ほかの機構を同じ時間で回す（例 倍速クランクを rate 回転/秒で）
+    this.S = S; this.drive = m.drive || null;
     const b = m.balls || { parts: [] };
     this.bc = b.center ? P(b.center) : null;
     this.bw = (b.rate || 0) * Math.PI * 2;
     // 着地点・隠す部品は動かさない（ball:3 は倍速クランクが動かす）
     this.land = b.land ? centerOf(findInst(b.land)) : this.bc;
     this.hide = (b.hide || []).map(findInst);
-    this.fall = b.fallSec ?? 0.45; this.hold = b.holdSec ?? 0.5; this.fade = b.fadeSec ?? 0.35;
+    this.fall = b.fallSec ?? 0.45; this.hold = b.holdSec ?? 0.5; this.fade = b.fadeSec ?? 0.35; this.rest = b.restSec ?? 0.5;
+    // 羽根：fins 枚が fin0（度）から等間隔。玉は自分を押す羽根（回る向きの後ろ側）から gap（度）前に接している
+    const deg = Math.PI / 180, dir = Math.sign(this.bw) || -1;
+    const pitch = (Math.PI * 2) / (b.fins || 1), fin0 = (b.fin0 || 0) * deg, gap = (b.gap || 0) * deg;
     this.balls = (b.parts || []).map((nm) => {
       add(nm);
       const rel = this.nodes[nm].c.clone().sub(this.bc);
-      const x = rel.dot(this.e1), y = rel.dot(this.e2);
-      return { nm, r: Math.hypot(x, y), th0: Math.atan2(y, x), ax: rel.dot(this.n) };
+      const x = rel.dot(this.e1), y = rel.dot(this.e2), th = Math.atan2(y, x);
+      let th0 = th;
+      if (b.fins) {
+        // 玉の後ろ側（回る向きと反対側）でいちばん近い羽根
+        const k = dir < 0 ? Math.ceil((th - fin0) / pitch) : Math.floor((th - fin0) / pitch);
+        th0 = fin0 + k * pitch + dir * gap;
+      }
+      return { nm, r: Math.hypot(x, y), th0, ax: rel.dot(this.n) };
     });
     this.envelope = new THREE.Box3();
     for (const k in this.nodes) this.envelope.expandByObject(this.nodes[k].o);
@@ -572,31 +587,32 @@ class GearTrain {
     const n = this.nodes[k], o = n.o;
     new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(D).multiply(n.world).decompose(o.position, o.quaternion, o.scale);
   }
-  rot(c, a) {
-    return new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationAxis(this.n, a)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  rot(c, a, n = this.n) {
+    return new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationAxis(n, a)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
   }
-  // 玉の位置（ワールド）と濃さ。sec は動き始めてからの秒数
+  // 玉の位置（ワールド）と濃さ。sec は動き始めてからの秒数。
+  // 玉は羽根と一緒に回る位置（th0 + 回転角）を基準に、弾倉の 1 周ごとに
+  //   いちばん下で待つ（現れる）→ 後ろの羽根に押されて上がる → いちばん上で中心へ落ちる → 消える
   ball(bl, sec) {
-    const top = Math.PI / 2, dir = Math.sign(this.bw) || -1, aw = Math.abs(this.bw);
-    const ride = (th) => (((top - th) * dir) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) / aw;
-    let th = bl.th0, t = sec, first = true;
-    for (let guard = 0; guard < 1000; guard++) {
-      const T = ride(th) + this.fall + this.hold + this.fade;
-      if (t < T) break;
-      t -= T; th = top + Math.PI; first = false; // 次は弾倉のいちばん下から
-    }
+    const TAU = Math.PI * 2, top = Math.PI / 2, dir = Math.sign(this.bw) || -1, aw = Math.abs(this.bw);
+    const th = bl.th0 + this.bw * sec;
+    // p：いちばん上を過ぎてから回った角度（0〜2π）。π でいちばん下、2π でいちばん上
+    const p = ((((top - th) * -dir) % TAU) + TAU) % TAU;
     const at = (a) => this.bc.clone().addScaledVector(this.e1, bl.r * Math.cos(a)).addScaledVector(this.e2, bl.r * Math.sin(a)).addScaledVector(this.n, bl.ax);
-    const tr = ride(th);
-    if (t < tr) return { p: at(th + this.bw * t), k: first ? 1 : Math.min(1, t / this.fade) };
-    t -= tr;
+    const bottom = top + Math.PI;
+    if (p >= Math.PI) return { p: at(th), k: 1 };                              // 羽根に押されて上がる
+    const restA = this.rest * aw;
+    if (p >= Math.PI - restA) return { p: at(bottom), k: Math.min(1, (p - (Math.PI - restA)) / (this.fade * aw)) }; // 下で待つ
+    const t = p / aw;                                                          // いちばん上を過ぎてからの秒数
+    if (sec < t) return { p: at(th), k: 0 };                                   // 動き始める前にはまだ上がっていない
     if (t < this.fall) { const u = t / this.fall; return { p: at(top).lerp(this.land, u * u), k: 1 }; }
-    t -= this.fall;
-    if (t < this.hold) return { p: this.land.clone(), k: 1 };
-    return { p: this.land.clone(), k: Math.max(0, 1 - (t - this.hold) / this.fade) };
+    if (t < this.fall + this.hold) return { p: this.land.clone(), k: 1 };
+    return { p: this.land.clone(), k: Math.max(0, 1 - (t - this.fall - this.hold) / this.fade) };
   }
   update(sec) {
     sec = Math.max(0, sec);
-    for (const r of this.rotors) for (const k of r.parts) this.set(k, this.rot(r.c, r.w * sec));
+    if (this.drive) { const d = this.S.mechs[this.drive.mech]; if (d) d.update(sec * this.drive.rate * 60 / (d.rpm || 60)); }
+    for (const r of this.rotors) for (const k of r.parts) this.set(k, this.rot(r.c, r.w * sec, r.n));
     for (const bl of this.balls) {
       const { p, k } = this.ball(bl, sec), n = this.nodes[bl.nm], o = n.o;
       this.set(bl.nm, new THREE.Matrix4().makeTranslation(p.x - n.c.x, p.y - n.c.y, p.z - n.c.z));
