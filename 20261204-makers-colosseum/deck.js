@@ -1,6 +1,8 @@
 /* ==========================================================================
    第2回メーカーズコロシアム（2026-12-04）スライド定義
    - slides[].steps：進むボタンを押すごとの段階。label は発表者画面の「次に押すと…」に出る
+       id：ステップの名前。「スライドid.ステップid」（例 moves.rail）で呼ぶ。発表者画面の一覧と URL（#s=moves&k=rail）に出る
+           index.html の data-in / data-out / data-only / data-segs は番号の代わりにこの名前で書く
        serial：そのステップに入ったときに ESP32 へ送るコマンド（デモありのときだけ）
        detour：寄り道パネルの名前（index.html の .detour[data-for]）
    - at / dur：発表開始からの予定時刻と長さ（秒）。発表者画面のペース表示に使う
@@ -18,97 +20,97 @@ window.DECK = {
 
   slides: [
     { id: 'title', no: 0, title: 'タイトル', noRail: true,
-      steps: [{ label: 'タイトルを表示（発表前）' }],
+      steps: [{ id: 'title',   label: 'タイトルを表示（発表前）' }],
       notes: '<p class="aside">発表前に表示しておく。進むと発表タイマーが自動で始まる。</p>' },
 
     { id: 'hook', no: 1, title: '概要・つかみ', at: 0, dur: 15,
-      steps: [{ label: '子どもたちが対戦している映像（17秒）を再生' }],
+      steps: [{ id: 'pv',      label: '子どもたちが対戦している映像（17秒）を再生' }],
       notes: '私が発表するのは、学園祭などで子どもたちに遊んでもらった、対戦ロボットシューティングゲームです。<br>このように、こどもたちがロボットを実際に操作し、相手ロボットの的を狙います。子供の頃に遊んで楽しかった輪ゴム銃やロボットからこれを発想しました。' },
 
     { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 25,
       steps: [
-        { label: 'ロボット（カメラ）とコントローラを表示', serial: 'STOP' },
-        { label: '① レール移動', serial: 'DEMO RAIL' },
-        { label: '② 砲塔の旋回', serial: 'DEMO YAW' },
-        { label: '③ 射出速度の調整', serial: 'DEMO SPEED' },
-        { label: '④ 発射', serial: 'DEMO FIRE' },
+        { id: 'robot',   label: 'ロボット（カメラ）とコントローラを表示', serial: 'STOP' },
+        { id: 'rail',    label: '① レール移動', serial: 'DEMO RAIL' },
+        { id: 'yaw',     label: '② 砲塔の旋回', serial: 'DEMO YAW' },
+        { id: 'speed',   label: '③ 射出速度の調整', serial: 'DEMO SPEED' },
+        { id: 'fire',    label: '④ 発射', serial: 'DEMO FIRE' },
       ],
       notes: '的に当てると相手のHPが減り、制限時間内に多く削った方が勝ちです。<br>ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<p class="aside">押すたびにロボットがその動きを続ける（次を押すまで）。スライドを離れると STOP を送る。</p>' },
 
     { id: 'results', no: 3, title: '実績', at: 40, dur: 10,
-      steps: [{ label: '3イベントの写真と体験人数' }],
+      steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],
       notes: '3つのイベントで、およそ400人が来場し、200人以上の方に体験いただきました。' },
 
     { id: 'concept', no: 4, title: '設計の軸', at: 50, dur: 35,
       steps: [
-        { label: '前回のリズムゲームの映像' },
-        { label: 'コンセプト① 現物に触れる体験' },
-        { label: 'コンセプト② 親子など複数人で遊べる' },
+        { id: 'rhythm',  label: '前回のリズムゲームの映像' },
+        { id: 'touch',   label: 'コンセプト① 現物に触れる体験' },
+        { id: 'family',  label: 'コンセプト② 親子など複数人で遊べる' },
       ],
       notes: '私たちは、前回この場で発表させていただいた、空間リズムゲームのときから、「テレビゲームと違って、現物に触れる体験を提供すること」、「親子など複数人で遊べること」をコンセプトにしてきました。' },
 
     // ---- 5〜8 は 1 つの 3D 空間（DECK.scene）をカメラが移動する ----
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
       steps: [
-        { label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
-        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed'], flyMs: 3200 },
-        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', flyMs: 1600 },
-        { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
-        { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
-        { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
+        { id: 'whole',   label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
+        { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed'], flyMs: 3200 },
+        { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', flyMs: 1600 },
+        { id: 'feed',    label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
+        { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
+        { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
       notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
 
     { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 105, dur: 15, scene: true,
       steps: [
-        { label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
-        { label: '寄り道：AIで作った回路図', detour: 'sch', shot: 'circuit-side', focus: 'circuit' },
-        { label: '寄り道のまま：基板の配線は人力', detour: 'board', shot: 'circuit-side', focus: 'circuit' },
-        { label: '本線に戻る：デバッグもAIで', shot: 'circuit', focus: 'circuit' },
+        { id: 'zoom',    label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
+        { id: 'sch',     label: '寄り道：AIで作った回路図', detour: 'sch', shot: 'circuit-side', focus: 'circuit' },
+        { id: 'board',   label: '寄り道のまま：基板の配線は人力', detour: 'board', shot: 'circuit-side', focus: 'circuit' },
+        { id: 'debug',   label: '本線に戻る：デバッグもAIで', shot: 'circuit', focus: 'circuit' },
       ],
       notes: '<p class="aside">（原稿未記入）要点：生成AIで基板を設計／回路図はAI、配線は人力／デバッグもAIでやった</p>' },
 
     { id: 'controller', no: 7, title: 'コントローラ', at: 120, dur: 10, scene: true,
       steps: [
-        { label: 'ロボットの後ろのコントローラへ移動', shot: 'controller', focus: 'controller', build: 99 },
-        { label: '「操作は2自由度」を表示' },
+        { id: 'move',    label: 'ロボットの後ろのコントローラへ移動', shot: 'controller', focus: 'controller', build: 99 },
+        { id: 'dof2',    label: '「操作は2自由度」を表示' },
       ],
       notes: '子どもでも扱えるよう操作の自由度を2自由度に絞った（戦闘機風の操縦桿かっこいいでしょ）' },
 
     { id: 'display', no: 8, title: '体験設計：LEDディスプレイ', at: 130, dur: 20, scene: true,
       steps: [
-        { label: 'LEDディスプレイへ移動', shot: 'display', focus: 'display', build: 99 },
-        { label: '残り時間・HP・残弾' },
-        { label: '残弾が少ないと低音で知らせる' },
+        { id: 'move',    label: 'LEDディスプレイへ移動', shot: 'display', focus: 'display', build: 99 },
+        { id: 'hud',     label: '残り時間・HP・残弾' },
+        { id: 'lowammo', label: '残弾が少ないと低音で知らせる' },
       ],
       notes: '残弾が少ないと低音で知らせる機能は、現場で気づかないうちに打ち切ってしまう子がいたために追加した機能です。' },
 
     { id: 'field', no: 9, title: '現場・感想', at: 150, dur: 20,
       steps: [
-        { label: '① 工大祭1日目は動かず' },
-        { label: '② 実況が大事' },
-        { label: '③ 動線' },
-        { label: '④ 操縦桿を縦に動かす人' },
+        { id: 'stall',   label: '① 工大祭1日目は動かず' },
+        { id: 'mc',      label: '② 実況が大事' },
+        { id: 'flow',    label: '③ 動線' },
+        { id: 'stick',   label: '④ 操縦桿を縦に動かす人' },
       ],
       notes: '<ul><li>工大祭1日目は動かず</li><li>実況が大事</li><li>並んでいる人で展示を隠さないように動線を組もう</li><li>実は仰角を付ける予定で今回ついていなかったので、操縦桿を縦に動かしてしまう人がいた</li></ul>' },
 
     { id: 'next', no: 10, title: 'これから', at: 170, dur: 10,
       steps: [
-        { label: '1月 青少年のための科学の祭典 東三河大会' },
-        { label: '次の改良' },
+        { id: 'event',   label: '1月 青少年のための科学の祭典 東三河大会' },
+        { id: 'improve', label: '次の改良' },
       ],
       notes: '<p class="aside">（原稿未記入）要点：1月に青少年のための科学の祭典 東三河大会に出展予定／仰角を変化できるようにする／命中精度（再現性）向上</p>' },
 
     // ---- 質疑用（通常の送りでは飛ばす） ----
-    { id: 'a1-pv', no: 'A1', title: '30秒PV', hidden: true, steps: [{ label: 'PVを再生' }],
+    { id: 'a1-pv', no: 'A1', title: '30秒PV', hidden: true, steps: [{ id: 'pv',      label: 'PVを再生' }],
       notes: '<p class="aside">質疑の時間には流さない。手元用。</p>' },
-    { id: 'a2-system', no: 'A2', title: 'システム構成', hidden: true, steps: [{ label: 'システム構成図' }] },
-    { id: 'a3-cost', no: 'A3', title: '制作費', hidden: true, steps: [{ label: '制作費の内訳' }] },
+    { id: 'a2-system', no: 'A2', title: 'システム構成', hidden: true, steps: [{ id: 'diagram', label: 'システム構成図' }] },
+    { id: 'a3-cost', no: 'A3', title: '制作費', hidden: true, steps: [{ id: 'cost',    label: '制作費の内訳' }] },
     { id: 'a4-target', no: 'A4', title: '的が反応しない問題', hidden: true,
-      steps: [{ label: '原因' }, { label: '対策' }] },
+      steps: [{ id: 'cause',   label: '原因' }, { id: 'fix',     label: '対策' }] },
 
     { id: 'qa', no: 'Q', title: '質疑応答', noRail: true,
-      steps: [{ label: '質疑応答（クリックで各スライドへ）' }],
+      steps: [{ id: 'tiles',   label: '質疑応答（クリックで各スライドへ）' }],
       notes: '<p class="aside">タイルをクリックするとそのスライドへ。Q キーでこの画面に戻る。</p>' },
   ],
 

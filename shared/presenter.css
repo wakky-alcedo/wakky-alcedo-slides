@@ -43,3 +43,6 @@ code { font: 700 .75em ui-monospace, Consolas, monospace; background: var(--ink)
 .notes .aside { font-size: .7em; color: var(--ink-60); }
 .p-bottom { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 12px; padding: 0 16px 14px; }
 .btn.big { font-size: 24px; padding: 14px; }
+
+/* ステップの名前（修正の指示に使う。例 moves.rail） */
+.steps .sid, .next-text .sid { font: 600 .78em/1 ui-monospace, Consolas, monospace; opacity: .55; margin-right: .3em; }
