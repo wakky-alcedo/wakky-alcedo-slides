@@ -121,13 +121,17 @@ window.DECK = {
     shots: {},
     mechanisms: {
       // 倍速クランク：クランク GT-12 → 連結棒 GT-11 → ピニオン GT-10 が固定ラック GT-9 の上を転がり、ラック GT-8 が 2 倍動く
-      // 点はモデル座標 [mm]（Overall_MockRail.stp から測った値。軸受 MFL126ZZ・段付きボルト SHCCG5-6 / SHCDG5-20 の中心）
+      // 点はモデル座標 [mm]（Overall_MockRail.stp の CAD 上の位置。GT-11・GT-12 の穴とピニオンの軸穴の中心）
+      // ピニオンは GT-11 の先端に付く。CAD ではクランクの角度が合っていないので、
+      // クランクを回して GT-11 の先端をピニオンの中心に合わせた姿勢を基準にする（止まっているときもこの姿勢）。
       crank: {
         type: 'double-speed-crank', rpm: 30,
         parts: { crank: 'Ar27_GT-12_PP', rod: 'Ar27_GT-11_PP', pinion: 'Ar27_GT-10_PP', rack: 'Ar27_GT-8_PP', fixedRack: 'Ar27_GT-9_PP' },
         axis: [-0.9968, 0, 0.0795], slide: [0.0795, 0.0059, 0.9968],
-        center: [1.43, 700.66, 154.41], pin: [-12.58, 723.41, 145.47], rodEnd: [-12.63, 700.87, 89.35],
-        pinionCenter: [-6.02, 700.66, 120.52], pinionRadius: 5.3,
+        center: [1.44, 700.663, 154.53],      // クランクの回転中心（GT-12 の穴）
+        pin: [-12.597, 723.413, 145.253],     // GT-12 と GT-11 をつなぐ穴
+        rodEnd: [-12.612, 700.622, 89.575],   // GT-11 の先端の穴（CAD 上の位置）
+        pinionCenter: [-6.02, 700.662, 120.515], pinionRadius: 5.3,
       },
     },
   },

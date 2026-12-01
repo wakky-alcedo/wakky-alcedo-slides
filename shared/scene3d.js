@@ -189,7 +189,6 @@ class Scene3D {
   setMech(name) {
     const m = (name && this.mechs[name]) || null;
     if (m === this.mech) { if (m && Deck._replaying) m.t0 = performance.now(); return; }
-    if (this.mech) this.mech.reset();
     this.mech = m;
     if (m) m.t0 = performance.now();
   }
@@ -278,7 +277,10 @@ class Scene3D {
       else m.color.copy(p.obj.userData.baseColor);
       this.placePart(p);
     }
-    if (this.mech) { this.mech.update(PREVIEW ? 0 : (now - this.mech.t0) / 1000); moving = true; }
+    for (const m of Object.values(this.mechs || {})) {
+      if (m === this.mech) { m.update(PREVIEW ? 0 : (now - m.t0) / 1000); moving = true; }
+      else m.reset();
+    }
     // 止まっているときはわずかに漂う（生きている感じ）
     if (!PREVIEW && !this.editing && this.active) {
       const t = now / 1000;
@@ -360,11 +362,18 @@ class DoubleSpeedCrank {
     this.rp = m.pinionRadius * 0.001;
     const pl = (v) => [v.clone().sub(this.C).dot(this.e1), v.clone().sub(this.C).dot(this.e2)];
     const [px, py] = pl(this.P0), [sx, sy] = pl(this.S0);
-    this.r = Math.hypot(px, py); this.th0 = Math.atan2(py, px);
-    this.L = Math.hypot(sx - px, sy - py);
-    this.sx = sx; this.sy = sy;
+    this.r = Math.hypot(px, py); this.th0 = Math.atan2(py, px);       // CAD 上のクランク角
+    this.L = Math.hypot(sx - px, sy - py);                           // 連結棒の長さ（穴の中心間）
     this.sigma = Math.sign(sx - px) || 1;
     this.rod0 = Math.atan2(sy - py, sx - px);
+    // 連結棒の先端はピニオンの中心に付き、ピニオンの中心を通るスライド方向の線上を動く
+    [this.gx, this.gy] = pl(this.G);
+    // 基準の姿勢：先端がピニオンの中心（CAD の位置）にいちばん近くなるクランク角
+    let best = Infinity;
+    for (let i = 0; i < 3600; i++) {
+      const th = (i / 3600) * Math.PI * 2, d = Math.abs(this.tip(th)[0] - this.gx);
+      if (d < best) { best = d; this.thRest = th; }
+    }
     // 部品（ノード）
     const find = (nm) => { let o = null; S.root.traverse((x) => { if (!o && x.name.split('|')[0] === nm) o = x; }); if (!o) throw new Error('部品が見つかりません: ' + nm); return o; };
     this.nodes = {};
@@ -379,17 +388,21 @@ class DoubleSpeedCrank {
     // 動く範囲（自動の構図に使う）
     this.envelope = new THREE.Box3();
     for (let i = 0; i < 16; i++) {
-      this.pose(this.th0 + (i / 16) * Math.PI * 2);
+      this.pose(this.thRest + (i / 16) * Math.PI * 2);
       for (const k in this.nodes) { this.nodes[k].o.updateMatrixWorld(true); this.envelope.expandByObject(this.nodes[k].o); }
     }
     this.reset();
   }
-  // クランク角 th のときの位置。戻り値はスライダの移動量 s
+  // クランク角 th のときの連結棒の先端（面内の座標、クランク中心が原点）
+  tip(th) {
+    const px = this.r * Math.cos(th), py = this.r * Math.sin(th), dy = this.gy - py;
+    return [px + this.sigma * Math.sqrt(Math.max(0, this.L * this.L - dy * dy)), this.gy, px, py];
+  }
+  // クランク角 th のときの位置。戻り値はピニオンの移動量 s（CAD の位置から）
   pose(th) {
-    const px = this.r * Math.cos(th), py = this.r * Math.sin(th);
-    const dy = this.sy - py;
-    const s = px - this.sx + this.sigma * Math.sqrt(Math.max(0, this.L * this.L - dy * dy));
-    const rodA = Math.atan2(dy, this.sx + s - px) - this.rod0;
+    const [tx, ty, px, py] = this.tip(th);
+    const s = tx - this.gx;
+    const rodA = Math.atan2(ty - py, tx - px) - this.rod0;
     const pin = this.C.clone().addScaledVector(this.e1, px).addScaledVector(this.e2, py);
     const rot = (o, a) => new THREE.Matrix4().makeTranslation(o.x, o.y, o.z).multiply(new THREE.Matrix4().makeRotationAxis(this.n, a)).multiply(new THREE.Matrix4().makeTranslation(-o.x, -o.y, -o.z));
     const mv = (v, d) => new THREE.Matrix4().makeTranslation(v.x * d, v.y * d, v.z * d);
@@ -404,8 +417,8 @@ class DoubleSpeedCrank {
     const m = new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(D).multiply(n.world);
     m.decompose(o.position, o.quaternion, o.scale);
   }
-  update(sec) { this.pose(this.th0 + sec * (this.rpm / 60) * Math.PI * 2); }
-  reset() { for (const k in this.nodes) { const n = this.nodes[k]; n.o.position.copy(n.pos); n.o.quaternion.copy(n.quat); n.o.scale.copy(n.scl); } }
+  update(sec) { this.pose(this.thRest + sec * (this.rpm / 60) * Math.PI * 2); }
+  reset() { this.pose(this.thRest); } // 止まっているときも、先端をピニオンに合わせた姿勢
 }
 
 function easeBack(t) { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
