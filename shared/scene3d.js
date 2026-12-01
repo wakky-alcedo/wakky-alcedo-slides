@@ -202,6 +202,7 @@ class Scene3D {
       dir = mech.n.clone();
       if (dir.dot(this.camera.position.clone().sub(c)) < 0) dir.negate();
     }
+    if (step.view) dir = new THREE.Vector3().fromArray(step.view).normalize(); // view：注視点から見たカメラの向き（モデル座標）
     const dist = (rad / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.05;
     return { pos: c.clone().addScaledVector(dir, dist).toArray(), target: c.toArray(), fov, shift: step.detour ? [0.22, 0] : [0, 0] };
   }
@@ -220,6 +221,8 @@ class Scene3D {
     units.sort((a, b) => b[1].distanceTo(center) - a[1].distanceTo(center));
     const rank = new Map(units.map(([u], i) => [u, i / Math.max(1, units.length - 1)]));
     const t0 = performance.now(), spread = cfg.explodeMs ?? 2400;
+    // 飛んでいた部品が戻る（組み付く）ときは、keep に書いたグループの順に 1 つずつ
+    const back = set ? [...set].filter((g) => this.parts.some((p) => p.obj.userData.group === g && p.xTo === 1)) : [];
     for (const p of this.parts) {
       const out = set && !set.has(p.obj.userData.group) ? 1 : 0;
       if (out && !p.away) {
@@ -234,7 +237,10 @@ class Scene3D {
       if (out === p.xTo && !instant) continue;
       p.xTo = out;
       if (instant) { p.x = out; p.xAnim = null; }
-      else p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : 0), ms: out ? 1100 : 900, from: p.x };
+      else {
+        const bi = back.indexOf(p.obj.userData.group);
+        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : Math.max(0, bi) * 450), ms: out ? 1100 : 900, from: p.x };
+      }
     }
   }
 
@@ -528,8 +534,8 @@ if (cfg) {
     const st = {};
     for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep']) if (key in s.steps[i]) st[key] = s.steps[i][key];
     const cur = s.steps[Deck.k];
-    // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）、ortho（平行投影）
-    for (const key of ['mech', 'ghost', 'detour', 'ortho']) if (key in cur) st[key] = cur[key];
+    // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）、ortho（平行投影）、view（カメラの向き）
+    for (const key of ['mech', 'ghost', 'detour', 'ortho', 'view']) if (key in cur) st[key] = cur[key];
     const changed = JSON.stringify(st) !== S._last;
     S._last = JSON.stringify(st);
     const jump = instant || Deck.dir <= 0 || PREVIEW;

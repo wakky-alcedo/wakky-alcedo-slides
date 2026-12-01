@@ -9,9 +9,10 @@
    - notes：原稿（README の原稿欄）。HTML 可
    ========================================================================== */
 // 3D の部品指定：Inventor のインスタンス名（例 'ball:3'）を、1_loading-and-muzzle の中のものに限って照合する正規表現にする
+// （部品は「部品名|インスタンス名」、かさ歯車のようなサブアセンブリは「インスタンス名」だけで入っている）
 function inLoader(...names) {
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return names.map((n) => '\\|' + esc(n) + ' / (.* / )?1_loading-and-muzzle\\|');
+  return names.map((n) => '(\\||/ )' + esc(n) + ' / (.* / )?1_loading-and-muzzle\\|');
 }
 window.DECK = {
   id: '20261204-makers-colosseum',
@@ -55,7 +56,8 @@ window.DECK = {
         { id: 'whole',   label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
         { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
         { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
-        { id: 'feed',    label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
+        { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）が組み付く → ギヤ側（後ろ側）の真横から', shot: 'robot2', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385'], view: [0.9968, 0, -0.0795], flyMs: 2000 },
         { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
@@ -124,6 +126,12 @@ window.DECK = {
     groups: {
       crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
       feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
+      // 枠5 mech.feed で組み付ける部品（keep に書いた順に組み付く）
+      gt32:  inLoader('Ar27_GT-32_AR:1'),
+      bevel: inLoader('かさ歯車:3'),
+      gt65:  inLoader('Ar27_GT-65_3D:1'),
+      gt63:  inLoader('Ar27_GT-63_3D:1'),
+      rs385: inLoader('MABUCHI_OneSideShaft_RS-385PH:2'),
       // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
         '1000KV Brushless Motor:3', '1000KV Brushless Motor:4',
