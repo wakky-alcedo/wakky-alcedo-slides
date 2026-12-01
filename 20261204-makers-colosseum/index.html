@@ -45,7 +45,6 @@
      2. ルール＋機体の動き（0:15–0:40）
      =================================================================== -->
 <section class="slide bg-grid s-moves" data-id="moves">
-  <header class="sh"><h2 class="sh-ja">動く、かわす、ねらい撃つ</h2></header>
   <div class="robot-view frame-ink">
     <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
     <div class="media only-nodemo"><video data-media="02-robot" data-segs="rail:0-end"></video></div>
@@ -55,6 +54,11 @@
     <div class="media"><video data-media="02-controller" data-segs="rail:0-6,yaw:6-12,speed:12-18,fire:18-end"></video></div>
     <span class="cap">コントローラ</span>
   </div>
+  <!-- いま見せている動き（ステップごとに右下に出る） -->
+  <div class="move-card pop" data-only="rail"><span class="n latin">1</span><b>レール移動</b></div>
+  <div class="move-card pop" data-only="yaw"><span class="n latin">2</span><b>砲塔の旋回</b></div>
+  <div class="move-card pop" data-only="speed"><span class="n latin">3</span><b>射出速度の調整</b></div>
+  <div class="move-card pop" data-only="fire"><span class="n latin">4</span><b>発射</b></div>
 </section>
 
 <!-- ===================================================================
