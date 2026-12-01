@@ -192,7 +192,14 @@ class Scene3D {
     // frame：画面に収めるグループ（薄くしない）。なければ注目グループ
     const focus = step.frame ? [].concat(step.frame) : step.focus == null ? null : [].concat(step.focus);
     if (focus) {
-      for (const p of this.parts) if (focus.includes(p.obj.userData.group)) box.union(p.box);
+      // 'アセンブリ名|'（| を含む名前）は CAD の階層名で選ぶ（例 'ShootingRobot|' = レールを除いたロボット本体）
+      //  '!グループ名' はそのグループを除く（例 '!rail'）
+      const byName = focus.filter((f) => f.includes('|')), not = focus.filter((f) => f[0] === '!').map((f) => f.slice(1));
+      for (const p of this.parts) {
+        const g = p.obj.userData.group;
+        if (not.includes(g)) continue;
+        if (focus.includes(g) || byName.some((f) => p.obj.userData.chain.includes(f))) box.union(p.box);
+      }
       for (const f of focus) if (this.mechs[f]) box.union(this.mechs[f].envelope);
     }
     if (box.isEmpty() && this.keep) for (const p of this.parts) if (this.keep.has(p.obj.userData.group)) box.union(p.box);
@@ -252,7 +259,9 @@ class Scene3D {
       if (instant) { p.x = out; p.xAnim = null; }
       else {
         const bi = back.indexOf(p.obj.userData.group);
-        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : Math.max(0, bi) * 160), ms: out ? 1100 : 520, from: p.x };
+        // keep: null で全部戻すときは、サブアセンブリごとに近いものから順に組み付く
+        const inDelay = set ? Math.max(0, bi) * 160 : (1 - rank.get(p.unit)) * (cfg.assembleMs ?? 1800);
+        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : inDelay), ms: out ? 1100 : 520, from: p.x };
       }
     }
   }

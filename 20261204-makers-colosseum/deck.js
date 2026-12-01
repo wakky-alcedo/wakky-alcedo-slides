@@ -15,6 +15,8 @@ function inSub(sub, names) { return names.map((n) => '(\\||/ )' + escRe(n) + ' /
 // 0_gun-turret.iam の Z+ の向き（モデル座標。砲塔は全体の座標から 4.6° 回っている）。弾倉・歯車の回転軸もこの向き
 const TURRET_Z = [0.0795, 0, 0.9968];
 // 装填のアニメーションの弾倉の回転（回転/秒。負で Z+ 面から見て右回り）。モータはこの 15 倍
+// ロボットの後ろ側（砲塔の Z+）から、横へ約 30°・上へ約 20° 振った向き
+const REAR_VIEW = [TURRET_Z[0] + 0.55 * 0.9968, 0.4, TURRET_Z[2] - 0.55 * 0.0795];
 const MAG = -0.1;
 // GT-65（とかさ歯車・倍速クランク）の回転：弾倉 84 → GT-38 12/30 → GT-65 12
 const CRANK_RATE = -MAG * 84 / 12 * 30 / 12;
@@ -74,6 +76,9 @@ window.DECK = {
           pale: ['firing', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
         { id: 'onemotor', label: '寄り道：送り＋装填を同期（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
+        // 寄り道を閉じたら：残りの部品が組み付きながら、透視投影でロボットの後ろ側（砲塔の Z+）すこし斜めから
+        { id: 'rebuild', label: '寄り道を閉じる → 残りの部品が組み付きながら、透視投影でロボットの後ろ側すこし斜めからの視点へ', shot: 'robot3', focus: null,
+          keep: null, pale: null, view: REAR_VIEW, frame: ['ShootingRobot|', '!rail'], flyMs: 2600 },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
       notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
@@ -141,6 +146,7 @@ window.DECK = {
     groups: {
       screw: ['CapScrew'],   // ねじ（M3・M2 のキャップスクリュー）は解体中は出さない（keep に入れない）
       crank:['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      rail: ['(^|/ )角材2×2:'],   // レール（0_carriage の中の角材）。構図から外すときに '!rail'
       feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
       // 枠5 mech.feed で組み付ける部品（keep に書いた順に組み付く）
       gt32:  inLoader('Ar27_GT-32_AR:1'),
