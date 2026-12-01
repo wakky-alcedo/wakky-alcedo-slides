@@ -68,7 +68,7 @@ window.DECK = {
         // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
         { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の玉が上で中心へ落ちて装填される', shot: 'loading', focus: null,
           pale: ['firing', 'feed', 'crank', 'gt32', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
-        { id: 'onemotor', label: '「1モータで送りと装填まで」を表示（装填のアニメーションは続ける）', shot: 'loading', focus: null,
+        { id: 'onemotor', label: '寄り道：1モータで送りと装填まで（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
