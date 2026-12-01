@@ -1,0 +1,11 @@
+// Cloudflare Workers（静的サイト）の設定。
+// ビルド： python3 tools/make_dist.py で dist/ を作り、 npx wrangler deploy で dist/ をそのまま公開する。
+{
+  "name": "wakky-alcedo-slides",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
