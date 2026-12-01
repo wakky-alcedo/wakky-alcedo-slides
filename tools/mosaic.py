@@ -12,6 +12,8 @@
 
 注意：自動検出は横顔・小さい顔・後ろ姿を取りこぼす。出力は必ず目で確認すること。
 取りこぼしは --rect x,y,w,h（複数可）で手動指定できる。
+ぼかしを目立たせたくないときは --soft 0.1（楕円ぼかし・縁をなじませる）。
+誤検出（機械などにかかる）が多いときは --no-auto で自動検出を切り、--rect だけで指定する。
 """
 import argparse, pathlib, sys
 import cv2
@@ -48,6 +50,26 @@ def pixelate(img, rects, block, grow):
         img[y0:y1, x0:x1] = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_NEAREST)
     return img
 
+def soften(img, rects, grow, strength):
+    """モザイクの代わりに、顔を楕円でぼかし、縁もなじませる（モザイクだと目立たない）"""
+    import numpy as np
+    H, W = img.shape[:2]
+    out = img.astype(np.float32)
+    for x, y, w, h in rects:
+        cx, cy = x + w / 2, y + h / 2
+        rw, rh = w * grow / 2, h * grow / 2
+        pad = int(max(rw, rh) * 0.8)
+        x0, y0 = int(max(0, cx - rw - pad)), int(max(0, cy - rh - pad))
+        x1, y1 = int(min(W, cx + rw + pad)), int(min(H, cy + rh + pad))
+        roi = out[y0:y1, x0:x1]
+        s = max(2.0, min(w, h) * strength)           # ぼかしの強さ（顔の大きさに比例）
+        blur = cv2.GaussianBlur(roi, (0, 0), s)
+        mask = np.zeros(roi.shape[:2], np.float32)
+        cv2.ellipse(mask, (int(cx - x0), int(cy - y0)), (int(rw), int(rh)), 0, 0, 360, 1.0, -1)
+        mask = cv2.GaussianBlur(mask, (0, 0), max(2.0, min(rw, rh) * 0.35))[..., None]   # 縁をぼかす
+        out[y0:y1, x0:x1] = roi * (1 - mask) + blur * mask
+    return np.clip(out, 0, 255).astype(np.uint8)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("dst")
@@ -55,6 +77,8 @@ def main():
     ap.add_argument("--grow", type=float, default=1.5)
     ap.add_argument("--hold", type=int, default=12)
     ap.add_argument("--rect", action="append", default=[], help="x,y,w,h を手動で追加")
+    ap.add_argument("--no-auto", action="store_true", help="自動検出をしない（--rect だけ）")
+    ap.add_argument("--soft", type=float, default=0, help="モザイクの代わりに楕円ぼかし（強さ。目安 0.08〜0.15）。縁もなじむ")
     a = ap.parse_args()
     manual = [tuple(int(v) for v in r.split(",")) for r in a.rect]
     dets = detectors()
@@ -81,8 +105,9 @@ def main():
         img = cv2.imread(str(src))
         if img is None:
             sys.exit("読み込めません: " + a.src)
-        faces = find_faces(img, dets)
-        cv2.imwrite(a.dst, pixelate(img, faces + manual, a.block, a.grow))
+        faces = [] if a.no_auto else find_faces(img, dets)
+        fx = (lambda im, r: soften(im, r, a.grow, a.soft)) if a.soft else (lambda im, r: pixelate(im, r, a.block, a.grow))
+        cv2.imwrite(a.dst, fx(img, faces + manual))
         print(f"顔 {len(faces)} 件 + 手動 {len(manual)} 件 → {a.dst}")
         if not faces and not manual:
             print("警告：顔が見つかりませんでした。写っている人がいれば --rect で指定してください")

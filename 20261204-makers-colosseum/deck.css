@@ -69,10 +69,10 @@
 .s-results .ph2 { left: 590px; top: 40px; transform: rotate(2deg); }
 .s-results .ph3 { left: 1180px; top: 6px; transform: rotate(-1.5deg); }
 /* 写真を大きく（少し重ねる） */
-.s-results .photos { top: 190px; }
+.s-results .photos { top: 200px; }
 .s-results .ph { width: 720px; height: 540px; }
-.s-results .ph2 { left: 520px; top: 50px; z-index: 2; }
-.s-results .ph3 { left: 1040px; top: 10px; z-index: 3; }
+.s-results .ph2 { left: 790px; top: -80px; z-index: 2; }
+.s-results .ph3 { left: 1060px; top: 255px; z-index: 3; }
 .s-results .ph figcaption { position: absolute; left: -14px; top: -22px; display: grid; gap: 0; background: var(--mustard); border: 3px solid var(--ink); padding: 6px 16px 4px; transform: rotate(-4deg); box-shadow: var(--shadow-sm); }
 .s-results .ph figcaption b { font: 34px/1.1 var(--f-title); }
 .s-results .ph figcaption span { font-size: 18px; font-weight: 700; }
@@ -126,8 +126,6 @@
 .slide:not([data-detour=""]) .detour { transition-delay: .5s; }
 .detour h3 { margin: 18px 0 18px; font: 64px/1.1 var(--f-title); }
 .detour h3 em { font-style: normal; color: var(--orange); }
-.dt-tag { position: absolute; left: -22px; top: -30px; background: var(--mustard); border: 4px solid var(--ink); padding: 4px 18px; font-weight: 800; font-size: 26px; transform: rotate(-3deg); box-shadow: var(--shadow-sm); }
-.dt-tag .latin { font-size: 32px; color: var(--orange); margin-right: 6px; -webkit-text-stroke: 1px var(--ink); }
 .dt-body { flex: 1; position: relative; min-height: 0; border: 3px solid var(--ink); background: var(--paper); }
 .dt-body.media { background: var(--paper); }
 .dt-note { margin: 18px 0 0; font-size: 26px; font-weight: 700; }
