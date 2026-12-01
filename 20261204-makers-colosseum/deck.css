@@ -47,26 +47,19 @@
 .s-hook .lower .sticker { font-size: 34px; }
 .s-hook .lower-title { margin-top: 18px; font: 56px var(--f-title); color: var(--white); text-shadow: 4px 4px 0 var(--ink); }
 
-/* ---- 2. ルール＋機体の動き ---- */
-.s-moves .rule { position: absolute; right: 80px; top: 74px; display: grid; gap: 10px; text-align: right; font-size: 28px; font-weight: 700; }
-.s-moves .rule span { background: var(--white); border: 3px solid var(--ink); padding: 4px 16px; justify-self: end; }
-.s-moves .rule b { color: var(--orange); }
-.s-moves .robot-view { left: 80px; top: 250px; width: 1000px; height: 562px; }
-.s-moves .ctrl-view { left: 1140px; top: 250px; width: 700px; height: 562px; }
-.s-moves .live { position: absolute; left: 18px; top: 14px; z-index: 2; color: var(--white); background: var(--orange); padding: 2px 12px; font-size: 30px; border: 3px solid var(--ink); }
-.s-moves .abilities { position: absolute; left: 80px; right: 80px; top: 872px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.s-moves .ab { display: flex; align-items: center; gap: 16px; height: 120px; padding: 0 22px; background: var(--white); border: 4px solid var(--ink); color: var(--ink-25); transition: background .25s, color .25s, transform .25s, box-shadow .25s; }
-.s-moves .ab svg { width: 96px; height: 64px; flex: none; }
-.s-moves .ab b { font: 34px var(--f-title); }
-.s-moves .ab b { color: var(--ink-60); }
-.s-moves[data-step="1"] .ab[data-ab="1"], .s-moves[data-step="2"] .ab[data-ab="2"], .s-moves[data-step="3"] .ab[data-ab="3"], .s-moves[data-step="4"] .ab[data-ab="4"] {
-  background: var(--orange); color: var(--ink); transform: translate(-4px, -6px) rotate(-1.5deg); box-shadow: var(--shadow);
+/* ---- 2. ルール＋機体の動き：余白なしで ロボット｜コントローラ を画面いっぱいに、いまの動きをカードで右下に ---- */
+.s-moves .robot-view, .s-moves .ctrl-view { top: 0; height: 1080px; border: 0; box-shadow: none; }
+.s-moves .robot-view { left: 0; width: 1280px; }
+.s-moves .ctrl-view  { left: 1280px; width: 640px; border-left: 6px solid var(--ink); }
+.s-moves .frame-ink video { width: 100%; height: 100%; object-fit: cover; }
+.s-moves .cap { left: 24px; top: 24px; bottom: auto; }
+.s-moves .cam .live { position: absolute; right: 24px; top: 24px; z-index: 2; color: var(--white); background: var(--orange); padding: 2px 12px; font-size: 30px; border: 3px solid var(--ink); }
+.s-moves .move-card {
+  position: absolute; right: 60px; bottom: 80px; z-index: 5; display: flex; align-items: center; gap: 20px;
+  padding: 22px 40px 22px 26px; background: var(--white); border: 5px solid var(--ink); box-shadow: var(--shadow); transform: rotate(-2deg);
 }
-.s-moves[data-step="1"] .ab[data-ab="1"] b, .s-moves[data-step="2"] .ab[data-ab="2"] b, .s-moves[data-step="3"] .ab[data-ab="3"] b, .s-moves[data-step="4"] .ab[data-ab="4"] b { color: var(--white); text-shadow: 3px 3px 0 var(--ink); }
-.s-moves[data-step="2"] .ab[data-ab="1"], .s-moves[data-step="3"] .ab[data-ab="1"], .s-moves[data-step="3"] .ab[data-ab="2"],
-.s-moves[data-step="4"] .ab[data-ab="1"], .s-moves[data-step="4"] .ab[data-ab="2"], .s-moves[data-step="4"] .ab[data-ab="3"] { color: var(--ink); }
-.s-moves[data-step="2"] .ab[data-ab="1"] b, .s-moves[data-step="3"] .ab[data-ab="1"] b, .s-moves[data-step="3"] .ab[data-ab="2"] b,
-.s-moves[data-step="4"] .ab[data-ab="1"] b, .s-moves[data-step="4"] .ab[data-ab="2"] b, .s-moves[data-step="4"] .ab[data-ab="3"] b { color: var(--ink); }
+.s-moves .move-card .n { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--orange); color: var(--white); border: 4px solid var(--ink); font-size: 48px; }
+.s-moves .move-card b { font: 60px var(--f-title); color: var(--ink); white-space: nowrap; }
 
 /* ---- 3. 実績 ---- */
 .s-results .photos { position: absolute; left: 80px; right: 80px; top: 230px; height: 520px; }
@@ -75,6 +68,11 @@
 .s-results .ph1 { left: 0; transform: rotate(-3deg); }
 .s-results .ph2 { left: 590px; top: 40px; transform: rotate(2deg); }
 .s-results .ph3 { left: 1180px; top: 6px; transform: rotate(-1.5deg); }
+/* 写真を大きく（少し重ねる） */
+.s-results .photos { top: 190px; }
+.s-results .ph { width: 720px; height: 540px; }
+.s-results .ph2 { left: 520px; top: 50px; z-index: 2; }
+.s-results .ph3 { left: 1040px; top: 10px; z-index: 3; }
 .s-results .ph figcaption { position: absolute; left: -14px; top: -22px; display: grid; gap: 0; background: var(--mustard); border: 3px solid var(--ink); padding: 6px 16px 4px; transform: rotate(-4deg); box-shadow: var(--shadow-sm); }
 .s-results .ph figcaption b { font: 34px/1.1 var(--f-title); }
 .s-results .ph figcaption span { font-size: 18px; font-weight: 700; }
@@ -256,7 +254,5 @@
 
 /* ---- 修正：英字見出しなし・枠2を広く・枠4は映像を大きく、カードを上に重ねる ---- */
 .sh { top: 60px; }
-.s-moves .robot-view { left: 80px; top: 230px; width: 1140px; height: 641px; }
-.s-moves .ctrl-view  { left: 1270px; top: 230px; width: 570px; height: 641px; }
 .s-concept .prev-work { left: 80px; top: 220px; width: 1760px; height: 790px; }
 .s-concept .concepts { left: auto; right: 130px; top: 330px; width: 780px; z-index: 4; }
