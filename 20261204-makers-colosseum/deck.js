@@ -59,10 +59,10 @@ window.DECK = {
         { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
         { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
         { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）と 1_loading-and-muzzle の残り（薄い色）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: [0, 0, 1], flyMs: 2000 },
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: [0, 0, 1], ortho: true, flyMs: 2000 },
         // 寄り道（歯車列の最適化、detour: 'gear'）はまだ出さない
         { id: 'gear',    label: '弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', shot: 'feeder', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'] },
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], view: [0, 0, 1], ortho: true },
         // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
         { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の玉が上で中心へ落ちて装填される', shot: 'loading', focus: null,
           pale: ['firing', 'feed', 'crank', 'gt32', 'loader', 'magazine'], view: [0, 0, 1], ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
