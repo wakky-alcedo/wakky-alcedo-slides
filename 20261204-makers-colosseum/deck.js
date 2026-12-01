@@ -10,10 +10,12 @@
    ========================================================================== */
 // 3D の部品指定：Inventor のインスタンス名（例 'ball:3'）を、1_loading-and-muzzle の中のものに限って照合する正規表現にする
 // （部品は「部品名|インスタンス名」、かさ歯車のようなサブアセンブリは「インスタンス名」だけで入っている）
-function inLoader(...names) {
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return names.map((n) => '(\\||/ )' + esc(n) + ' / (.* / )?1_loading-and-muzzle\\|');
-}
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function inSub(sub, names) { return names.map((n) => '(\\||/ )' + escRe(n) + ' / (.* / )?' + escRe(sub) + '\\|'); }
+const inLoader = (...names) => inSub('1_loading-and-muzzle', names);
+const inMagazine = (...names) => inSub('1_magazine', names);
+// サブアセンブリ（例 '1_magazine:1'）の中の部品すべて
+const wholeSub = (sub, inst) => ['(^|/ )' + escRe(sub) + '\\|' + escRe(inst) + '( / |$)'];
 window.DECK = {
   id: '20261204-makers-colosseum',
   title: '対戦型ロボットシューティングゲーム',
@@ -56,9 +58,10 @@ window.DECK = {
         { id: 'whole',   label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
         { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
         { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
-        { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385'], view: [0, 0, 1], flyMs: 2000 },
-        { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
+        { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）と 1_loading-and-muzzle の残り（薄い色）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: [0, 0, 1], flyMs: 2000 },
+        { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）。弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', detour: 'gear', shot: 'feeder', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magazine'], pale: ['loader', 'magazine'] },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
       notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
@@ -124,7 +127,8 @@ window.DECK = {
       { url: 'media/robot.glb' },
     ],
     groups: {
-      crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      screw: ['CapScrew'],   // ねじ（M3・M2 のキャップスクリュー）は解体中は出さない（keep に入れない）
+      crank:['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
       feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
       // 枠5 mech.feed で組み付ける部品（keep に書いた順に組み付く）
       gt32:  inLoader('Ar27_GT-32_AR:1'),
@@ -144,6 +148,10 @@ window.DECK = {
         'Ar27_GT-22_3D-2:1',
         // 'Ar27_GT-25_3D:1' は STEP に入っていない。ねじ（M3-CapScrew）は表示しない
       ),
+      loader: wholeSub('1_loading-and-muzzle', '1_loading-and-muzzle:1'),   // 上のどれにも入らない残り
+      // 弾倉（枠5 mech.gear で丸ごと持ってくる）。GT-38・GT-37・GT-1 だけ普通の色
+      magkey: inMagazine('Ar27_GT-38_PP:1', 'Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'),
+      magazine: wholeSub('1_magazine', '1_magazine:1'),
     },
     assembly: [],
     edges: true,

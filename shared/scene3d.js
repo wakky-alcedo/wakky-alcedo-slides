@@ -53,6 +53,7 @@ class Scene3D {
     this.groupOf = new Map(); // mesh → group name
     this.ink = new THREE.Color(css('--ink') || '#0A0742');
     this.accent = new THREE.Color(css('--orange') || '#F05F24');
+    this.paper = new THREE.Color(0xffffff); // pale（薄い色）の部品はこの色に寄せる
 
     this.shift = [0, 0];
     this.fly = null; this.build = { cur: 0, anim: null }; this.focus = null; this.focusT = 1;
@@ -173,6 +174,9 @@ class Scene3D {
   apply(step, instant) {
     if ('focus' in step) this.setFocus(step.focus, instant, step.ghost);
     if ('keep' in step) this.setKeep(step.keep, instant);
+    // pale：薄い色にするグループ（書いていなければ全部ふつうの色）
+    const pale = new Set([].concat(step.pale || []));
+    for (const p of this.parts) p.pale = pale.has(p.obj.userData.group);
     const ms = instant ? 0 : step.flyMs ?? 1600;
     if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], ms);
     else if (step.shot) this.flyTo(this.autoShot(step), ms); // ショット未作成：注目部品（なければ全体）が入る位置へ
@@ -246,7 +250,7 @@ class Scene3D {
       if (instant) { p.x = out; p.xAnim = null; }
       else {
         const bi = back.indexOf(p.obj.userData.group);
-        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : Math.max(0, bi) * 450), ms: out ? 1100 : 900, from: p.x };
+        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : Math.max(0, bi) * 160), ms: out ? 1100 : 520, from: p.x };
       }
     }
   }
@@ -302,7 +306,7 @@ class Scene3D {
     const fade = (p.ghost ?? 1) * (1 - Math.min(1, Math.max(0, (x - 0.35) / 0.65)));
     p.obj.visible = k > 0.001 && fade > 0.004;
     p.obj.material.opacity = Math.min(1, k * 1.5) * fade;
-    if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * fade;
+    if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * fade * (p.pale ? 0.3 : 1);
   }
 
   // ghost: 注目以外の部品の濃さ（既定 0.12、0 で消す）
@@ -359,6 +363,7 @@ class Scene3D {
       const m = p.obj.material;
       if (p.hl) { const w = 0.25 + 0.2 * Math.sin(now / 260); m.color.copy(p.obj.userData.baseColor).lerp(this.accent, w); moving = true; }
       else m.color.copy(p.obj.userData.baseColor);
+      if (p.pale) m.color.lerp(this.paper, 0.62);
       this.placePart(p);
     }
     for (const m of Object.values(this.mechs || {})) {
@@ -539,7 +544,7 @@ if (cfg) {
     if (!on) { S.setMech(null); S._last = null; return; }
     // そのステップまでの指定を積み重ねる（書いていない項目は前のステップを引き継ぐ）
     const st = {};
-    for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep']) if (key in s.steps[i]) st[key] = s.steps[i][key];
+    for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep', 'pale']) if (key in s.steps[i]) st[key] = s.steps[i][key];
     const cur = s.steps[Deck.k];
     // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）、ortho（平行投影）、view（カメラの向き）
     for (const key of ['mech', 'ghost', 'detour', 'ortho', 'view']) if (key in cur) st[key] = cur[key];
