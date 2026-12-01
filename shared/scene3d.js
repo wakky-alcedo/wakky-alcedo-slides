@@ -7,8 +7,11 @@
      groups:   { 名前: [部品名の正規表現, ...] }                       … ノード名（部品名|NAUO番号）で照合
      assembly: [グループ名, ...]                                      … 組み立ての順番
      shots:    { 名前: { pos:[x,y,z], target:[x,y,z], fov } }          … カメラ位置（編集モードで作る）
+     mechanisms: { 名前: { type:'double-speed-crank', ... } }         … 動かす機構（下の DoubleSpeedCrank）
    スライドのステップ側:
      shot: 'ショット名'   focus: 'グループ名' | ['a','b'] | null   build: 何番目まで組むか（assembly の個数）
+     （shots に無いショット名なら、注目部品が収まる仮の構図に自動で飛ぶ）
+     mech: '機構名'（そのステップの間だけ動かす）   ghost: 注目以外の濃さ（0 で消す、そのステップだけ）
 
    編集モード：スライド画面で E。マウスで視点を動かし、C で今のショットをコピー、
    部品をクリックすると部品名をコピー。もう一度 E で戻る。
@@ -81,6 +84,10 @@ class Scene3D {
   prepare() {
     const groups = Object.entries(cfg.groups || {}).map(([k, pats]) => [k, pats.map((p) => new RegExp(p, 'i'))]);
     const nameChain = (o) => { const a = []; for (let p = o; p && p !== this.root; p = p.parent) if (p.name) a.push(p.name); return a.join(' / '); };
+    // CAD の作図用の点・線（スケッチなど）は出さない
+    const junk = [];
+    this.root.traverse((o) => { if (o.isLine || o.isPoints) junk.push(o); });
+    for (const o of junk) o.removeFromParent();
     this.root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(this.root);
     this.center = box.getCenter(new THREE.Vector3());
@@ -129,6 +136,13 @@ class Scene3D {
       seen.add(o);
     });
     this.applyBuild(Infinity, true);
+    // 機構アニメーション
+    this.mechs = {};
+    for (const [k, m] of Object.entries(cfg.mechanisms || {})) {
+      if (m.type !== 'double-speed-crank') continue;
+      try { this.mechs[k] = new DoubleSpeedCrank(this, m); } catch (e) { console.warn('[scene3d] 機構を作れません:', k, e.message); }
+    }
+    this.mech = null;
     // ショットがまだ無いときはモデル全体が入る位置から
     const d = this.size * 1.4 || 1;
     this.target.copy(this.center);
@@ -139,10 +153,45 @@ class Scene3D {
 
   // ---- ステップの反映 ----
   apply(step, instant) {
-    if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], instant ? 0 : step.flyMs ?? 1600);
+    if ('focus' in step) this.setFocus(step.focus, instant, step.ghost);
+    const ms = instant ? 0 : step.flyMs ?? 1600;
+    if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], ms);
+    else if (step.shot) this.flyTo(this.autoShot(step), ms); // ショット未作成：注目部品（なければ全体）が入る位置へ
     if (step.build != null) this.applyBuild(step.build, instant);
-    if ('focus' in step) this.setFocus(step.focus, instant);
+    this.setMech(step.mech);
     this.dirty = true;
+  }
+
+  // ショットが未作成のときの仮の構図。注目部品の範囲（機構なら動く範囲）が画面に収まる距離に置く
+  autoShot(step) {
+    const box = new THREE.Box3();
+    const focus = step.focus == null ? null : [].concat(step.focus);
+    if (focus) {
+      for (const p of this.parts) if (focus.includes(p.obj.userData.group)) box.expandByObject(p.obj);
+      for (const f of focus) if (this.mechs[f]) box.union(this.mechs[f].envelope);
+    }
+    if (box.isEmpty()) box.setFromObject(this.root);
+    const c = box.getCenter(new THREE.Vector3());
+    const rad = box.getSize(new THREE.Vector3()).length() / 2;
+    const fov = 30;
+    // 向き：機構があればその回転軸の方向から少し斜めに、なければ今の向きのまま
+    let dir = this.camera.position.clone().sub(this.target).normalize();
+    const mech = focus && focus.map((f) => this.mechs[f]).find(Boolean);
+    if (mech) {
+      dir = mech.n.clone();
+      if (dir.dot(this.camera.position.clone().sub(c)) < 0) dir.negate();
+      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.35).add(new THREE.Vector3(0, 0.3, 0)).normalize();
+    }
+    const dist = (rad / Math.sin(((fov / 2) * Math.PI) / 180)) * 1.05;
+    return { pos: c.clone().addScaledVector(dir, dist).toArray(), target: c.toArray(), fov, shift: step.detour ? [0.22, 0] : [0, 0] };
+  }
+
+  setMech(name) {
+    const m = (name && this.mechs[name]) || null;
+    if (m === this.mech) { if (m && Deck._replaying) m.t0 = performance.now(); return; }
+    if (this.mech) this.mech.reset();
+    this.mech = m;
+    if (m) m.t0 = performance.now();
   }
 
   flyTo(shot, ms) {
@@ -180,17 +229,18 @@ class Scene3D {
   placePart(p) {
     const k = p.k ?? 1;
     p.obj.position.lerpVectors(p.from, p.home, k);
-    p.obj.visible = k > 0.001;
+    p.obj.visible = k > 0.001 && (p.ghost ?? 1) > 0.004;
     p.obj.material.opacity = Math.min(1, k * 1.5) * (p.ghost ?? 1);
     if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * (p.ghost ?? 1);
   }
 
-  setFocus(f, instant) {
+  // ghost: 注目以外の部品の濃さ（既定 0.12、0 で消す）
+  setFocus(f, instant, ghost) {
     const set = f == null ? null : new Set(Array.isArray(f) ? f : [f]);
     this.focus = set;
     for (const p of this.parts) {
       const on = !set || set.has(p.obj.userData.group);
-      p.ghostTo = on ? 1 : 0.12;
+      p.ghostTo = on ? 1 : ghost ?? 0.12;
       p.hl = set && on;
       if (instant) p.ghost = p.ghostTo;
     }
@@ -228,6 +278,7 @@ class Scene3D {
       else m.color.copy(p.obj.userData.baseColor);
       this.placePart(p);
     }
+    if (this.mech) { this.mech.update(PREVIEW ? 0 : (now - this.mech.t0) / 1000); moving = true; }
     // 止まっているときはわずかに漂う（生きている感じ）
     if (!PREVIEW && !this.editing && this.active) {
       const t = now / 1000;
@@ -290,6 +341,73 @@ class Scene3D {
   toggleEditHud() { this.hud(`<b>3D 編集モード</b>　C：ショットをコピー　部品をクリック：部品名をコピー　E：終了`); }
 }
 
+// ---------------------------------------------------------------------------
+// 倍速クランク：クランク → 連結棒 → スライダ（ピニオンの軸）。
+// ピニオンが固定ラックの上を転がるので、反対側のラックはスライダの 2 倍動く。
+// 点・方向は deck.js にモデル座標（mm）で書く（CAD から測った値）。
+// ---------------------------------------------------------------------------
+class DoubleSpeedCrank {
+  constructor(S, m) {
+    this.rpm = m.rpm || 30;
+    const model = S.root.children[m.model || 0];
+    model.updateMatrixWorld(true);
+    const P = (a) => new THREE.Vector3().fromArray(a).multiplyScalar(0.001).applyMatrix4(model.matrixWorld);
+    const D = (a) => new THREE.Vector3().fromArray(a).transformDirection(model.matrixWorld);
+    this.n = D(m.axis);                                              // 回転軸（機構の面の法線）
+    this.e1 = D(m.slide); this.e1.addScaledVector(this.n, -this.e1.dot(this.n)).normalize(); // スライダの向き
+    this.e2 = new THREE.Vector3().crossVectors(this.n, this.e1);
+    this.C = P(m.center); this.P0 = P(m.pin); this.S0 = P(m.rodEnd); this.G = P(m.pinionCenter);
+    this.rp = m.pinionRadius * 0.001;
+    const pl = (v) => [v.clone().sub(this.C).dot(this.e1), v.clone().sub(this.C).dot(this.e2)];
+    const [px, py] = pl(this.P0), [sx, sy] = pl(this.S0);
+    this.r = Math.hypot(px, py); this.th0 = Math.atan2(py, px);
+    this.L = Math.hypot(sx - px, sy - py);
+    this.sx = sx; this.sy = sy;
+    this.sigma = Math.sign(sx - px) || 1;
+    this.rod0 = Math.atan2(sy - py, sx - px);
+    // 部品（ノード）
+    const find = (nm) => { let o = null; S.root.traverse((x) => { if (!o && x.name.split('|')[0] === nm) o = x; }); if (!o) throw new Error('部品が見つかりません: ' + nm); return o; };
+    this.nodes = {};
+    for (const k of ['crank', 'rod', 'pinion', 'rack']) {
+      const o = find(m.parts[k]);
+      this.nodes[k] = { o, pos: o.position.clone(), quat: o.quaternion.clone(), scl: o.scale.clone(), world: o.matrixWorld.clone() };
+    }
+    // ピニオンの回る向き：固定ラックに接する点が止まるように（ω = -v·(e1·(n×c))/|c|²）
+    const fixed = new THREE.Box3().setFromObject(find(m.parts.fixedRack)).getCenter(new THREE.Vector3());
+    const c = this.e2.clone().multiplyScalar(Math.sign(fixed.clone().sub(this.G).dot(this.e2)) * this.rp);
+    this.spin = -this.e1.dot(new THREE.Vector3().crossVectors(this.n, c)) / c.lengthSq();
+    // 動く範囲（自動の構図に使う）
+    this.envelope = new THREE.Box3();
+    for (let i = 0; i < 16; i++) {
+      this.pose(this.th0 + (i / 16) * Math.PI * 2);
+      for (const k in this.nodes) { this.nodes[k].o.updateMatrixWorld(true); this.envelope.expandByObject(this.nodes[k].o); }
+    }
+    this.reset();
+  }
+  // クランク角 th のときの位置。戻り値はスライダの移動量 s
+  pose(th) {
+    const px = this.r * Math.cos(th), py = this.r * Math.sin(th);
+    const dy = this.sy - py;
+    const s = px - this.sx + this.sigma * Math.sqrt(Math.max(0, this.L * this.L - dy * dy));
+    const rodA = Math.atan2(dy, this.sx + s - px) - this.rod0;
+    const pin = this.C.clone().addScaledVector(this.e1, px).addScaledVector(this.e2, py);
+    const rot = (o, a) => new THREE.Matrix4().makeTranslation(o.x, o.y, o.z).multiply(new THREE.Matrix4().makeRotationAxis(this.n, a)).multiply(new THREE.Matrix4().makeTranslation(-o.x, -o.y, -o.z));
+    const mv = (v, d) => new THREE.Matrix4().makeTranslation(v.x * d, v.y * d, v.z * d);
+    this.set('crank', rot(this.C, th - this.th0));
+    this.set('rod', mv(pin.clone().sub(this.P0), 1).multiply(rot(this.P0, rodA)));
+    this.set('pinion', mv(this.e1, s).multiply(rot(this.G, this.spin * s)));
+    this.set('rack', mv(this.e1, 2 * s));
+    return s;
+  }
+  set(k, D) {
+    const n = this.nodes[k], o = n.o;
+    const m = new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(D).multiply(n.world);
+    m.decompose(o.position, o.quaternion, o.scale);
+  }
+  update(sec) { this.pose(this.th0 + sec * (this.rpm / 60) * Math.PI * 2); }
+  reset() { for (const k in this.nodes) { const n = this.nodes[k]; n.o.position.copy(n.pos); n.o.quaternion.copy(n.quat); n.o.scale.copy(n.scl); } }
+}
+
 function easeBack(t) { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
 function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 
@@ -310,14 +428,16 @@ if (cfg) {
     S.active = on;
     layer.classList.toggle('on', on);
     document.body.classList.toggle('scene-on', on);
-    if (!on) return;
+    if (!on) { S.setMech(null); S._last = null; return; }
     // そのステップまでの指定を積み重ねる（書いていない項目は前のステップを引き継ぐ）
     const st = {};
     for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs']) if (key in s.steps[i]) st[key] = s.steps[i][key];
+    const cur = s.steps[Deck.k];
+    // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）
+    for (const key of ['mech', 'ghost', 'detour']) if (key in cur) st[key] = cur[key];
     const changed = JSON.stringify(st) !== S._last;
     S._last = JSON.stringify(st);
     const jump = instant || Deck.dir <= 0 || PREVIEW;
-    const cur = s.steps[Deck.k];
     // そのステップに入った瞬間だけの演出：組み立てを最初から／カメラを遠くから
     if (!jump && (changed || Deck._replaying)) {
       if (cur.buildFrom != null) S.applyBuild(cur.buildFrom, true);

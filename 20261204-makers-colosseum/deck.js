@@ -46,7 +46,7 @@ window.DECK = {
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
       steps: [
         { label: '3D空間へ：ロボットが倍速クランクまで組み上がる', shot: 'robot', build: 4, focus: null, buildFrom: 0, shotFrom: 'far' },
-        { label: '寄り道：倍速クランクに寄る', detour: 'crank', shot: 'crank', focus: 'crank' },
+        { label: '寄り道：倍速クランクに寄る（GT-8〜12 だけ残して動かす）', detour: 'crank', shot: 'crank', focus: 'crank', ghost: 0, mech: 'crank' },
         { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
         { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
         { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
@@ -113,10 +113,23 @@ window.DECK = {
     models: [
       { url: 'media/robot.glb' },
     ],
-    groups: {},
+    groups: {
+      crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+    },
     assembly: [],
     edges: true,
     shots: {},
+    mechanisms: {
+      // 倍速クランク：クランク GT-12 → 連結棒 GT-11 → ピニオン GT-10 が固定ラック GT-9 の上を転がり、ラック GT-8 が 2 倍動く
+      // 点はモデル座標 [mm]（Overall_MockRail.stp から測った値。軸受 MFL126ZZ・段付きボルト SHCCG5-6 / SHCDG5-20 の中心）
+      crank: {
+        type: 'double-speed-crank', rpm: 30,
+        parts: { crank: 'Ar27_GT-12_PP', rod: 'Ar27_GT-11_PP', pinion: 'Ar27_GT-10_PP', rack: 'Ar27_GT-8_PP', fixedRack: 'Ar27_GT-9_PP' },
+        axis: [-0.9968, 0, 0.0795], slide: [0.0795, 0.0059, 0.9968],
+        center: [1.43, 700.66, 154.41], pin: [-12.58, 723.41, 145.47], rodEnd: [-12.63, 700.87, 89.35],
+        pinionCenter: [-6.02, 700.66, 120.52], pinionRadius: 5.3,
+      },
+    },
   },
 
   hooks: {},
@@ -146,46 +159,6 @@ window.DECK = {
       });
     },
     step(ctx) { if (ctx.replay) this.enter(ctx); },
-  };
-
-  // ---- 5. 倍速クランク ----
-  // ※ 実機の機構に合わせて要修正。今はクランク＋スライダの一般形で描いている。
-  const crank = {
-    raf: 0,
-    build(svg) {
-      if (svg._built) return;
-      svg._built = true;
-      svg.innerHTML = `
-        <rect x="-240" y="-150" width="720" height="300" fill="none"/>
-        <path d="M-10 60H460" stroke="var(--ink)" stroke-width="4" stroke-dasharray="14 10"/>
-        <rect class="slider" x="0" y="34" width="110" height="52" fill="var(--orange)" stroke="var(--ink)" stroke-width="5"/>
-        <line class="rod" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
-        <circle cx="-120" cy="60" r="96" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
-        <line class="arm" stroke="var(--mustard)" stroke-width="20" stroke-linecap="round"/>
-        <circle cx="-120" cy="60" r="12" fill="var(--ink)"/>
-        <circle class="pin" r="10" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
-        <text x="-120" y="-60" text-anchor="middle" class="lbl">モータ</text>
-        <text x="290" y="10" text-anchor="middle" class="lbl">送り</text>`;
-    },
-    start(svg) {
-      this.build(svg);
-      cancelAnimationFrame(this.raf);
-      const arm = svg.querySelector('.arm'), rod = svg.querySelector('.rod'), sl = svg.querySelector('.slider'), pin = svg.querySelector('.pin');
-      const cx = -120, cy = 60, r = 80, L = 300;
-      const t0 = performance.now();
-      const f = (t) => {
-        const th = ((t - t0) / 1000) * Math.PI * 1.2;
-        const px = cx + r * Math.cos(th), py = cy + r * Math.sin(th);
-        const sx = px + Math.sqrt(L * L - (py - cy) * (py - cy));
-        arm.setAttribute('x1', cx); arm.setAttribute('y1', cy); arm.setAttribute('x2', px); arm.setAttribute('y2', py);
-        rod.setAttribute('x1', px); rod.setAttribute('y1', py); rod.setAttribute('x2', sx); rod.setAttribute('y2', cy);
-        pin.setAttribute('cx', px); pin.setAttribute('cy', py);
-        sl.setAttribute('x', sx - 10);
-        this.raf = requestAnimationFrame(f);
-      };
-      this.raf = requestAnimationFrame(f);
-    },
-    stop() { cancelAnimationFrame(this.raf); },
   };
 
   // ---- 5. 歯車列の最適化（gearcore.js を実際に回す） ----
@@ -340,9 +313,8 @@ window.DECK = {
 
   H.mech = {
     step({ el, step, instant }) {
-      if (step.detour === 'crank') crank.start(el.querySelector('.crank')); else crank.stop();
       if (step.detour === 'gear') gear.play(el, instant); else gear.stop();
     },
-    leave() { crank.stop(); gear.stop(); },
+    leave() { gear.stop(); },
   };
 })();
