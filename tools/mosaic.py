@@ -12,6 +12,7 @@
 
 注意：自動検出は横顔・小さい顔・後ろ姿を取りこぼす。出力は必ず目で確認すること。
 取りこぼしは --rect x,y,w,h（複数可）で手動指定できる。
+誤検出（機械などにかかる）が多いときは --no-auto で自動検出を切り、--rect だけで指定する。
 """
 import argparse, pathlib, sys
 import cv2
@@ -55,6 +56,7 @@ def main():
     ap.add_argument("--grow", type=float, default=1.5)
     ap.add_argument("--hold", type=int, default=12)
     ap.add_argument("--rect", action="append", default=[], help="x,y,w,h を手動で追加")
+    ap.add_argument("--no-auto", action="store_true", help="自動検出をしない（--rect だけ）")
     a = ap.parse_args()
     manual = [tuple(int(v) for v in r.split(",")) for r in a.rect]
     dets = detectors()
@@ -81,7 +83,7 @@ def main():
         img = cv2.imread(str(src))
         if img is None:
             sys.exit("読み込めません: " + a.src)
-        faces = find_faces(img, dets)
+        faces = [] if a.no_auto else find_faces(img, dets)
         cv2.imwrite(a.dst, pixelate(img, faces + manual, a.block, a.grow))
         print(f"顔 {len(faces)} 件 + 手動 {len(manual)} 件 → {a.dst}")
         if not faces and not manual:
