@@ -51,8 +51,8 @@ window.DECK = {
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
       steps: [
         { label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
-        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed'], flyMs: 3200 },
-        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', flyMs: 1600 },
+        { label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
+        { label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
         { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
         { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
         { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },

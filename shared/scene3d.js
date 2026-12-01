@@ -24,6 +24,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const Deck = window.ArteDeck;
 const cfg = (window.DECK && window.DECK.scene) || null;
 const PREVIEW = Deck.IS_PREVIEW;
+const ORTHO_FOV = 0.5; // 平行投影の代わりの画角（度）。奥行きによる大きさの差は 1% 未満
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -192,7 +193,8 @@ class Scene3D {
     if (box.isEmpty()) box.setFromObject(this.root);
     const c = box.getCenter(new THREE.Vector3());
     const rad = box.getSize(new THREE.Vector3()).length() / 2;
-    const fov = 30;
+    // ortho：画角を極小にして遠くから撮る＝実質の平行投影（透視からなめらかに移れる）
+    const fov = step.ortho ? ORTHO_FOV : 30;
     // 向き：機構があればその回転軸の方向（真横）から、なければ今の向きのまま
     let dir = this.camera.position.clone().sub(this.target).normalize();
     const mech = focus && focus.map((f) => this.mechs[f]).find(Boolean);
@@ -259,6 +261,10 @@ class Scene3D {
     const [x, y] = this.shift;
     if (Math.abs(x) < 1e-4 && Math.abs(y) < 1e-4) this.camera.clearViewOffset();
     else this.camera.setViewOffset(1920, 1080, x * 1920, y * 1080, 1920, 1080);
+    // カメラが遠ざかっても（平行投影の代わり）奥行きの精度が落ちないよう、手前と奥の切り口をモデルの前後に合わせる
+    const d = this.camera.position.distanceTo(this.target), sz = this.size || 1;
+    this.camera.near = Math.max(sz / 500, d - sz * 2);
+    this.camera.far = d + sz * 4;
     this.camera.updateProjectionMatrix();
   }
 
@@ -306,9 +312,15 @@ class Scene3D {
     if (this.fly) {
       const f = this.fly, t = Math.min(1, (now - f.t0) / f.ms), e = ease(t);
       this.target.lerpVectors(f.a, f.b, e);
-      const s = new THREE.Spherical(f.s0.radius + (f.s1.radius - f.s0.radius) * e, f.s0.phi + (f.s1.phi - f.s0.phi) * e, f.s0.theta + f.dth * e);
+      // 写る大きさ（注視点での画面の高さ）と画角を別々に補間し、距離はそこから決める。
+      // 透視⇔平行投影（極小の画角）の切り替えでも、被写体の大きさが急に変わらない
+      const th = (fov) => Math.tan(((fov / 2) * Math.PI) / 180);
+      const h0 = f.s0.radius * th(f.f0), h1 = f.s1.radius * th(f.f1);
+      const h = h0 * Math.pow(h1 / h0, e);
+      const fov = (2 * Math.atan(th(f.f0) * Math.pow(th(f.f1) / th(f.f0), e)) * 180) / Math.PI;
+      const s = new THREE.Spherical(h / th(fov), f.s0.phi + (f.s1.phi - f.s0.phi) * e, f.s0.theta + f.dth * e);
       this.camera.position.copy(this.target).add(new THREE.Vector3().setFromSpherical(s));
-      this.camera.fov = f.f0 + (f.f1 - f.f0) * e;
+      this.camera.fov = fov;
       this.shift = [f.h0[0] + (f.h1[0] - f.h0[0]) * e, f.h0[1] + (f.h1[1] - f.h0[1]) * e];
       this.applyShift();
       if (t >= 1) this.fly = null;
@@ -340,7 +352,7 @@ class Scene3D {
       if (m === this.mech) { m.update(PREVIEW ? 0 : (now - m.t0) / 1000); moving = true; }
       else m.reset();
     }
-    if (this.controls && this.editing) this.controls.update();
+    if (this.controls && this.editing) { this.controls.update(); this.applyShift(); }
     else this.camera.lookAt(this.target);
     if (moving || this.dirty) { this.renderer.render(this.scene, this.camera); this.dirty = false; }
   }
@@ -516,8 +528,8 @@ if (cfg) {
     const st = {};
     for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep']) if (key in s.steps[i]) st[key] = s.steps[i][key];
     const cur = s.steps[Deck.k];
-    // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）
-    for (const key of ['mech', 'ghost', 'detour']) if (key in cur) st[key] = cur[key];
+    // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）、ortho（平行投影）
+    for (const key of ['mech', 'ghost', 'detour', 'ortho']) if (key in cur) st[key] = cur[key];
     const changed = JSON.stringify(st) !== S._last;
     S._last = JSON.stringify(st);
     const jump = instant || Deck.dir <= 0 || PREVIEW;
