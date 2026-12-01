@@ -1,0 +1,6 @@
+# 起動ファイルの改行をOSに合わせる（GitHub の ZIP でもそのまま動くように）
+*.bat eol=crlf
+*.ps1 eol=crlf
+*.command eol=lf
+*.glb binary
+*.woff2 binary
