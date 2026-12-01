@@ -340,13 +340,6 @@ class Scene3D {
       if (m === this.mech) { m.update(PREVIEW ? 0 : (now - m.t0) / 1000); moving = true; }
       else m.reset();
     }
-    // 止まっているときはわずかに漂う（生きている感じ）
-    if (!PREVIEW && !this.editing && this.active) {
-      const t = now / 1000;
-      this.camera.position.x += Math.sin(t * 0.5) * 0.00006 * this.size;
-      this.camera.position.y += Math.cos(t * 0.4) * 0.00004 * this.size;
-      moving = true;
-    }
     if (this.controls && this.editing) this.controls.update();
     else this.camera.lookAt(this.target);
     if (moving || this.dirty) { this.renderer.render(this.scene, this.camera); this.dirty = false; }

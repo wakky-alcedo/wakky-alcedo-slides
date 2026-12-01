@@ -124,7 +124,6 @@ window.DECK = {
       feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
       // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
-        'M3-CapScrew-L20:2', 'M3-CapScrew-L6:16', 'M3-CapScrew-L6:17',
         '1000KV Brushless Motor:3', '1000KV Brushless Motor:4',
         'Ar27_GT-77_3D:1', 'Ar27_GT-77_3D:2', 'Ar27_GT-3_3D:2', 'ball:3',
         'SFL686ZZ:1', 'SFL686ZZ:2', 'SFL686ZZ:3', 'SFL686ZZ:4',
@@ -133,7 +132,7 @@ window.DECK = {
         'Ar27_GT-17_AP:1', 'Ar27_GT-17_AP:2', 'Spacer_M3-D6-L15:1', 'Spacer_M3-D6-L15:2',
         'Ar27_GT-19_3D:1', 'Ar27_GT-19_3D:2', 'Ar27_GT-20_3D:1', 'Ar27_GT-20_3D:2',
         'Ar27_GT-22_3D-2:1',
-        // 'Ar27_GT-25_3D:1' は STEP に入っていない
+        // 'Ar27_GT-25_3D:1' は STEP に入っていない。ねじ（M3-CapScrew）は表示しない
       ),
     },
     assembly: [],
