@@ -68,6 +68,11 @@
 .s-results .ph1 { left: 0; transform: rotate(-3deg); }
 .s-results .ph2 { left: 590px; top: 40px; transform: rotate(2deg); }
 .s-results .ph3 { left: 1180px; top: 6px; transform: rotate(-1.5deg); }
+/* 写真を大きく（少し重ねる） */
+.s-results .photos { top: 190px; }
+.s-results .ph { width: 720px; height: 540px; }
+.s-results .ph2 { left: 520px; top: 50px; z-index: 2; }
+.s-results .ph3 { left: 1040px; top: 10px; z-index: 3; }
 .s-results .ph figcaption { position: absolute; left: -14px; top: -22px; display: grid; gap: 0; background: var(--mustard); border: 3px solid var(--ink); padding: 6px 16px 4px; transform: rotate(-4deg); box-shadow: var(--shadow-sm); }
 .s-results .ph figcaption b { font: 34px/1.1 var(--f-title); }
 .s-results .ph figcaption span { font-size: 18px; font-weight: 700; }
