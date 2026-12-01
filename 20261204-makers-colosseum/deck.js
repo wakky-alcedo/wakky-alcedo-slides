@@ -60,8 +60,14 @@ window.DECK = {
         { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
         { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）と 1_loading-and-muzzle の残り（薄い色）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
           keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: [0, 0, 1], flyMs: 2000 },
-        { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）。弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', detour: 'gear', shot: 'feeder', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magazine'], pale: ['loader', 'magazine'] },
+        // 寄り道（歯車列の最適化、detour: 'gear'）はまだ出さない
+        { id: 'gear',    label: '弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', shot: 'feeder', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'] },
+        // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
+        { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の玉が上で中心へ落ちて装填される', shot: 'loading', focus: null,
+          pale: ['firing', 'feed', 'crank', 'gt32', 'loader', 'magazine'], view: [0, 0, 1], ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
+        { id: 'onemotor', label: '「1モータで送りと装填まで」を表示（装填のアニメーションは続ける）', shot: 'loading', focus: null,
+          view: [0, 0, 1], ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
       notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
@@ -151,6 +157,7 @@ window.DECK = {
       loader: wholeSub('1_loading-and-muzzle', '1_loading-and-muzzle:1'),   // 上のどれにも入らない残り
       // 弾倉（枠5 mech.gear で丸ごと持ってくる）。GT-38・GT-37・GT-1 だけ普通の色
       magkey: inMagazine('Ar27_GT-38_PP:1', 'Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'),
+      magballs: inMagazine('ball:2', 'ball:5'),   // 弾倉の中の玉（装填のアニメーションで動かす）
       magazine: wholeSub('1_magazine', '1_magazine:1'),
     },
     assembly: [],
@@ -171,6 +178,19 @@ window.DECK = {
         pinionCenter: [-6.02, 700.662, 120.515], pinionRadius: 5.3,
         withRack: ['Ar27_GT-22_3D-2:1'],   // ラックと一緒に動く
         pushed: ['ball:3'],                // ラックに押され、いちばん先まで行ったところに置いていかれる
+      },
+      // 装填：モータ（GT-63）→ GT-38（大）→ GT-65・かさ歯車／GT-38（小）→ 弾倉の内歯車 GT-37（GT-1 と一緒に回る）。
+      // 弾倉は Z+ 面から見て右回り。回転比は歯車の大きさ（CAD の寸法）から見積もったもの。
+      // 玉は弾倉と一緒に上がり、いちばん上で弾倉の中心（ball:3 の位置）へ落ちる
+      loading: {
+        type: 'gear-train', axis: [0, 0, 1],
+        rotors: [
+          { parts: ['Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'], center: [-13.88, 722.5, 80], rate: -0.12 },
+          { parts: ['Ar27_GT-38_PP:1'], center: [53.59, 700.7, 126], rate: -1.04 },
+          { parts: ['Ar27_GT-63_3D:1'], center: [29.73, 726.66, 128], rate: 2.05 },
+          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.2, 700.66, 138], rate: 2.43 },
+        ],
+        balls: { parts: ['ball:2', 'ball:5'], center: [-13.88, 722.5, 80], rate: -0.12, land: 'ball:3', hide: ['ball:3'] },
       },
     },
   },

@@ -168,6 +168,9 @@
 .g-ticker li.ok { color: var(--orange); font-weight: 800; }
 .g-ticker li.pick { background: var(--ink); color: var(--mustard); }
 
+/* 機械：装填のアニメーションの横に出す一言 */
+.s-mech .aside-chip { position: absolute; right: 120px; top: 50%; z-index: 5; font-size: 64px; }
+
 /* 回路 */
 .s-circuit .aside-chip { position: absolute; right: 100px; bottom: 110px; z-index: 5; font-size: 44px; }
 
