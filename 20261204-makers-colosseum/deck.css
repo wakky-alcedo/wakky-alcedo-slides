@@ -23,9 +23,10 @@
 .s-title .t-bg::after { content: ''; position: absolute; inset: 0;
   background: linear-gradient(100deg, rgba(18,21,63,.88) 0%, rgba(18,21,63,.6) 40%, rgba(18,21,63,0) 66%),
               linear-gradient(0deg, rgba(18,21,63,.85) 0%, rgba(18,21,63,0) 24%); }
-.s-title .title { position: absolute; left: 60px; top: 110px; width: 1060px; margin: 0; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
+.s-title .title { position: absolute; left: 60px; top: 160px; width: 1060px; margin: 0; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
 .s-title .title img { display: block; width: 100%; height: auto; }
-.s-title .byline { position: absolute; left: 80px; bottom: 64px; display: flex; gap: 34px; align-items: center; }
+/* ロゴと名前：作品名のすぐ下、作品名の左端（「シ」）にそろえる */
+.s-title .byline { position: absolute; left: 64px; top: 710px; display: flex; gap: 34px; align-items: center; }
 /* ロゴ画像（2048 四方）のうち文字の部分（x 250–1790, y 660–1290）だけを見せる */
 /* contrast(2) でロゴの地の紺を黒にし、screen で黒を透かす（文字と星だけが残る） */
 .s-title .t-logo { position: relative; display: block; width: 268px; height: 110px; overflow: hidden; mix-blend-mode: screen; }
@@ -34,7 +35,7 @@
 .s-title .byline { align-items: flex-start; }
 .s-title .who { font-size: 88px; font-weight: 700; line-height: 1; letter-spacing: .06em; margin-top: 18px; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
 /* 右下：大会名と日付（1行・控えめ） */
-.s-title .t-event { position: absolute; right: 80px; bottom: 72px; display: flex; gap: 1em; font-size: 30px; font-weight: 700; letter-spacing: .04em; opacity: .85; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.s-title .t-event { position: absolute; right: 80px; bottom: 72px; display: flex; gap: 1em; font-size: 36px; font-weight: 700; letter-spacing: .04em; opacity: .85; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
 
 .s-qa .qa-qr img { width: 250px; height: 250px; }
 .s-qa .qa-team { position: absolute; right: 80px; bottom: 80px; display: flex; gap: 14px; align-items: center; font-size: 30px; font-weight: 800; }
