@@ -1,0 +1,10 @@
+# 公開用に作るフォルダ（tools/make_dist.py）
+dist/
+# 圧縮前の素材・作業ファイル（元データは OneDrive の ArTe_2026 に置く）
+**/media/_raw/
+*.tmp
+__pycache__/
+.wrangler/
+node_modules/
+Thumbs.db
+desktop.ini

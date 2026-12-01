@@ -1,0 +1,343 @@
+/* ==========================================================================
+   3Dシーン（three.js）。複数スライドにまたがって1つの空間を共有し、
+   ステップごとにカメラが「ショット」へ飛ぶ・部品が組み上がる・注目部品だけ残して他を薄くする。
+
+   deck.js 側の設定（DECK.scene）:
+     models:   [{ url, position:[x,y,z], rotation:[度,度,度], scale }]  … GLB（tools/step2glb.py で作る）
+     groups:   { 名前: [部品名の正規表現, ...] }                       … ノード名（部品名|NAUO番号）で照合
+     assembly: [グループ名, ...]                                      … 組み立ての順番
+     shots:    { 名前: { pos:[x,y,z], target:[x,y,z], fov } }          … カメラ位置（編集モードで作る）
+   スライドのステップ側:
+     shot: 'ショット名'   focus: 'グループ名' | ['a','b'] | null   build: 何番目まで組むか（assembly の個数）
+
+   編集モード：スライド画面で E。マウスで視点を動かし、C で今のショットをコピー、
+   部品をクリックすると部品名をコピー。もう一度 E で戻る。
+   ========================================================================== */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const Deck = window.ArteDeck;
+const cfg = (window.DECK && window.DECK.scene) || null;
+const PREVIEW = Deck.IS_PREVIEW;
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+class Scene3D {
+  constructor(layer) {
+    this.layer = layer;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: PREVIEW });
+    this.renderer.setPixelRatio(PREVIEW ? 0.6 : Math.min(2, devicePixelRatio));
+    this.renderer.setSize(1920, 1080, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    layer.appendChild(this.renderer.domElement);
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(35, 1920 / 1080, 0.005, 50);
+    this.camera.position.set(0.9, 0.6, 0.9);
+    this.target = new THREE.Vector3(0, 0.1, 0);
+
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c7e0, 2.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.set(2, 4, 3);
+    this.scene.add(sun);
+
+    this.root = new THREE.Group();
+    this.scene.add(this.root);
+    this.parts = [];          // { obj, group, home:Vector3, from:Vector3, mats:[...] }
+    this.groupOf = new Map(); // mesh → group name
+    this.ink = new THREE.Color(css('--ink') || '#0A0742');
+    this.accent = new THREE.Color(css('--orange') || '#F05F24');
+
+    this.shift = [0, 0];
+    this.fly = null; this.build = { cur: 0, anim: null }; this.focus = null; this.focusT = 1;
+    this.clock = new THREE.Clock();
+    this.dirty = true;
+    this.loop = this.loop.bind(this);
+    requestAnimationFrame(this.loop);
+  }
+
+  // ---- 読み込み ----
+  async load() {
+    const loader = new GLTFLoader();
+    const models = (cfg.models || []).filter((m) => m.url);
+    let ok = 0;
+    for (const m of models) {
+      try {
+        const g = await loader.loadAsync(m.url);
+        const obj = g.scene;
+        if (m.position) obj.position.fromArray(m.position);
+        if (m.rotation) obj.rotation.set(...m.rotation.map((d) => (d * Math.PI) / 180));
+        if (m.scale) obj.scale.setScalar(m.scale);
+        obj.name = m.name || m.url;
+        this.root.add(obj);
+        ok++;
+      } catch (e) { console.warn('[scene3d] モデルを読めません:', m.url, e.message); }
+    }
+    this.prepare();
+  }
+
+  // 部品ごとの材質（線画風）・グループ分け・組み立て前の位置
+  prepare() {
+    const groups = Object.entries(cfg.groups || {}).map(([k, pats]) => [k, pats.map((p) => new RegExp(p, 'i'))]);
+    const nameChain = (o) => { const a = []; for (let p = o; p && p !== this.root; p = p.parent) if (p.name) a.push(p.name); return a.join(' / '); };
+    this.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(this.root);
+    this.center = box.getCenter(new THREE.Vector3());
+    this.size = box.getSize(new THREE.Vector3()).length();
+    const edgeMat = new THREE.LineBasicMaterial({ color: this.ink, transparent: true, opacity: 0.9 });
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      const chain = nameChain(o);
+      let grp = null;
+      for (const [k, res] of groups) if (res.some((r) => r.test(chain))) { grp = k; break; }
+      // 材質：CAD の色を少し明るくしたトゥーン調
+      const src = Array.isArray(o.material) ? o.material[0] : o.material;
+      const col = (src && src.color ? src.color.clone() : new THREE.Color(0xdddddd));
+      const mat = new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      o.material = mat;
+      if (cfg.edges !== false && o.geometry.attributes.position.count < 60000) {
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, cfg.edgeAngle || 35), edgeMat.clone());
+        e.raycast = () => {};
+        o.add(e);
+        o.userData.edges = e;
+      }
+      o.userData.baseColor = col.clone();
+      o.userData.group = grp;
+      o.userData.chain = chain;
+      this.groupOf.set(o, grp);
+    });
+    // 組み立て：assembly に載っている各グループを、外側（中心から離れる向き＋上）から飛んでこさせる
+    const order = cfg.assembly || [];
+    const seen = new Set();
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      const grp = o.userData.group;
+      const stage = order.indexOf(grp);
+      // 移動はメッシュ単位（親が共有されていても個別に動かす）
+      const home = o.position.clone();
+      const wc = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+      const dir = wc.sub(this.center); dir.y = Math.abs(dir.y) + this.size * 0.15;
+      if (dir.lengthSq() < 1e-9) dir.set(0, 1, 0);
+      dir.normalize().multiplyScalar(this.size * 0.7);
+      // ワールドの方向を親の座標系へ
+      const inv = new THREE.Matrix4().copy(o.parent.matrixWorld).invert();
+      const p0 = new THREE.Vector3().setFromMatrixPosition(o.parent.matrixWorld);
+      const local = dir.clone().add(p0).applyMatrix4(inv);
+      const from = home.clone().add(local);
+      this.parts.push({ obj: o, stage, home, from, delay: seen.size % 7 * 0.05, ghost: 1, ghostTo: 1 });
+      seen.add(o);
+    });
+    this.applyBuild(Infinity, true);
+    // ショットがまだ無いときはモデル全体が入る位置から
+    const d = this.size * 1.4 || 1;
+    this.target.copy(this.center);
+    this.camera.position.copy(this.center).add(new THREE.Vector3(d * 0.6, d * 0.45, d * 0.65));
+    this.camera.near = d / 500; this.camera.far = d * 20; this.camera.updateProjectionMatrix();
+    this.dirty = true;
+  }
+
+  // ---- ステップの反映 ----
+  apply(step, instant) {
+    if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], instant ? 0 : step.flyMs ?? 1600);
+    if (step.build != null) this.applyBuild(step.build, instant);
+    if ('focus' in step) this.setFocus(step.focus, instant);
+    this.dirty = true;
+  }
+
+  flyTo(shot, ms) {
+    const p1 = new THREE.Vector3().fromArray(shot.pos), t1 = new THREE.Vector3().fromArray(shot.target);
+    const sh1 = shot.shift || [0, 0];
+    if (!ms) { this.camera.position.copy(p1); this.target.copy(t1); this.camera.fov = shot.fov || 35; this.shift = sh1.slice(); this.applyShift(); this.fly = null; return; }
+    // 注視点を中心にした球面上で補間して、弧を描いて回り込む
+    const s0 = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.target));
+    const s1 = new THREE.Spherical().setFromVector3(p1.clone().sub(t1));
+    let dth = s1.theta - s0.theta;
+    if (dth > Math.PI) dth -= 2 * Math.PI; if (dth < -Math.PI) dth += 2 * Math.PI;
+    this.fly = { t0: performance.now(), ms, s0, s1, dth, a: this.target.clone(), b: t1, f0: this.camera.fov, f1: shot.fov || 35, h0: this.shift.slice(), h1: sh1 };
+  }
+  // 画面上で被写体をずらす（寄り道パネルが右に出るときは被写体を左へ）。shift: [横, 縦]（画面幅に対する割合、正で被写体が左/上へ）
+  applyShift() {
+    const [x, y] = this.shift;
+    if (Math.abs(x) < 1e-4 && Math.abs(y) < 1e-4) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(1920, 1080, x * 1920, y * 1080, 1920, 1080);
+    this.camera.updateProjectionMatrix();
+  }
+
+  applyBuild(n, instant) {
+    const prev = this.build.cur;
+    this.build.cur = n;
+    const t0 = performance.now();
+    for (const p of this.parts) {
+      const placed = p.stage < 0 || p.stage < n;
+      const was = p.stage < 0 || p.stage < prev;
+      p.target = placed ? 1 : 0;
+      if (instant || placed === was) { p.k = p.target; p.anim = null; this.placePart(p); }
+      else p.anim = { t0: t0 + (p.stage - Math.min(prev, n)) * 350 + p.delay * 1000, ms: 900, from: p.k ?? (was ? 1 : 0) };
+    }
+  }
+
+  placePart(p) {
+    const k = p.k ?? 1;
+    p.obj.position.lerpVectors(p.from, p.home, k);
+    p.obj.visible = k > 0.001;
+    p.obj.material.opacity = Math.min(1, k * 1.5) * (p.ghost ?? 1);
+    if (p.obj.userData.edges) p.obj.userData.edges.material.opacity = Math.min(0.9, k * 1.5) * (p.ghost ?? 1);
+  }
+
+  setFocus(f, instant) {
+    const set = f == null ? null : new Set(Array.isArray(f) ? f : [f]);
+    this.focus = set;
+    for (const p of this.parts) {
+      const on = !set || set.has(p.obj.userData.group);
+      p.ghostTo = on ? 1 : 0.12;
+      p.hl = set && on;
+      if (instant) p.ghost = p.ghostTo;
+    }
+  }
+
+  // ---- 描画 ----
+  loop() {
+    requestAnimationFrame(this.loop);
+    const now = performance.now();
+    let moving = false;
+    if (this.fly) {
+      const f = this.fly, t = Math.min(1, (now - f.t0) / f.ms), e = ease(t);
+      this.target.lerpVectors(f.a, f.b, e);
+      const s = new THREE.Spherical(f.s0.radius + (f.s1.radius - f.s0.radius) * e, f.s0.phi + (f.s1.phi - f.s0.phi) * e, f.s0.theta + f.dth * e);
+      this.camera.position.copy(this.target).add(new THREE.Vector3().setFromSpherical(s));
+      this.camera.fov = f.f0 + (f.f1 - f.f0) * e;
+      this.shift = [f.h0[0] + (f.h1[0] - f.h0[0]) * e, f.h0[1] + (f.h1[1] - f.h0[1]) * e];
+      this.applyShift();
+      if (t >= 1) this.fly = null;
+      moving = true;
+    }
+    for (const p of this.parts) {
+      if (p.anim) {
+        const t = Math.min(1, Math.max(0, (now - p.anim.t0) / p.anim.ms));
+        p.k = p.anim.from + (p.target - p.anim.from) * easeBack(t);
+        if (t >= 1) { p.k = p.target; p.anim = null; }
+        moving = true;
+      }
+      const g0 = p.ghost ?? 1;
+      if (Math.abs(g0 - p.ghostTo) > 0.002) { p.ghost = g0 + (p.ghostTo - g0) * 0.12; moving = true; }
+      else p.ghost = p.ghostTo;
+      // 注目部品はオレンジに脈打つ
+      const m = p.obj.material;
+      if (p.hl) { const w = 0.25 + 0.2 * Math.sin(now / 260); m.color.copy(p.obj.userData.baseColor).lerp(this.accent, w); moving = true; }
+      else m.color.copy(p.obj.userData.baseColor);
+      this.placePart(p);
+    }
+    // 止まっているときはわずかに漂う（生きている感じ）
+    if (!PREVIEW && !this.editing && this.active) {
+      const t = now / 1000;
+      this.camera.position.x += Math.sin(t * 0.5) * 0.00006 * this.size;
+      this.camera.position.y += Math.cos(t * 0.4) * 0.00004 * this.size;
+      moving = true;
+    }
+    if (this.controls && this.editing) this.controls.update();
+    else this.camera.lookAt(this.target);
+    if (moving || this.dirty) { this.renderer.render(this.scene, this.camera); this.dirty = false; }
+  }
+
+  // ---- 編集モード（ショットづくり） ----
+  toggleEdit() {
+    this.editing = !this.editing;
+    document.body.classList.toggle('scene-edit', this.editing);
+    if (this.editing) {
+      this.fly = null;
+      if (!this.controls) {
+        this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+        this.controls.enableDamping = true;
+        this.renderer.domElement.addEventListener('pointerdown', (e) => (this.downAt = [e.clientX, e.clientY]));
+        this.renderer.domElement.addEventListener('click', (e) => this.pick(e));
+      }
+      this.controls.target.copy(this.target);
+      this.controls.enabled = true;
+      this.hud(`<b>3D 編集モード</b>　ドラッグ：回転　右ドラッグ：移動　ホイール：ズーム<br>C：今のショットをコピー　部品をクリック：部品名をコピー　E：終了`);
+    } else {
+      this.controls.enabled = false;
+      this.target.copy(this.controls.target);
+      this.hud('');
+    }
+    this.dirty = true;
+  }
+  shotJSON() {
+    const r = (v) => v.toArray().map((x) => +x.toFixed(4));
+    const t = this.editing ? this.controls.target : this.target;
+    const sh = this.shift.some((v) => Math.abs(v) > 1e-4) ? `, shift: [${this.shift.map((v) => +v.toFixed(3))}]` : '';
+    return `{ pos: [${r(this.camera.position)}], target: [${r(t)}], fov: ${Math.round(this.camera.fov)}${sh} }`;
+  }
+  pick(e) {
+    if (!this.editing || !this.downAt || Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]) > 4) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const v = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    const rc = new THREE.Raycaster(); rc.setFromCamera(v, this.camera);
+    const hit = rc.intersectObjects(this.parts.filter((p) => p.obj.visible).map((p) => p.obj), false)[0];
+    if (!hit) return;
+    const o = hit.object, name = o.userData.chain || o.name;
+    navigator.clipboard?.writeText(name).catch(() => {});
+    console.log('[scene3d] 部品:', name, 'グループ:', o.userData.group);
+    this.hud(`<b>${escapeHtml(name)}</b><br>グループ：${o.userData.group || '（なし）'}　→ コピーしました`, 4000);
+  }
+  hud(html, ms) {
+    let el = document.querySelector('.scene-hud');
+    if (!el) { el = document.createElement('div'); el.className = 'scene-hud'; document.body.appendChild(el); }
+    el.innerHTML = html; el.hidden = !html;
+    clearTimeout(this._hudT);
+    if (ms) this._hudT = setTimeout(() => { if (this.editing) this.toggleEditHud(); else el.hidden = true; }, ms);
+  }
+  toggleEditHud() { this.hud(`<b>3D 編集モード</b>　C：ショットをコピー　部品をクリック：部品名をコピー　E：終了`); }
+}
+
+function easeBack(t) { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+
+// ---------------------------------------------------------------------------
+// エンジンとのつなぎ
+// ---------------------------------------------------------------------------
+if (cfg) {
+  const layer = document.createElement('div');
+  layer.className = 'scene3d';
+  document.querySelector('.deck').prepend(layer);
+  const S = new Scene3D(layer);
+  window.ArteScene = S;
+  S.load().then(() => sync(true));
+
+  function sync(instant) {
+    const s = Deck.slide;
+    const on = !!(s && s.scene);
+    S.active = on;
+    layer.classList.toggle('on', on);
+    document.body.classList.toggle('scene-on', on);
+    if (!on) return;
+    // そのステップまでの指定を積み重ねる（書いていない項目は前のステップを引き継ぐ）
+    const st = {};
+    for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs']) if (key in s.steps[i]) st[key] = s.steps[i][key];
+    const changed = JSON.stringify(st) !== S._last;
+    S._last = JSON.stringify(st);
+    const jump = instant || Deck.dir <= 0 || PREVIEW;
+    const cur = s.steps[Deck.k];
+    // そのステップに入った瞬間だけの演出：組み立てを最初から／カメラを遠くから
+    if (!jump && (changed || Deck._replaying)) {
+      if (cur.buildFrom != null) S.applyBuild(cur.buildFrom, true);
+      if (cur.shotFrom && cfg.shots[cur.shotFrom]) S.flyTo(cfg.shots[cur.shotFrom], 0);
+    }
+    if (changed || instant || Deck._replaying) S.apply(st, jump);
+  }
+  Deck.listeners.push(() => sync(false));
+  if (Deck._started) sync(true);
+
+  if (!PREVIEW) addEventListener('keydown', (e) => {
+    if (e.target.closest('input, select, textarea, dialog')) return;
+    if (e.key === 'e' || e.key === 'E') { if (S.active || S.editing) S.toggleEdit(); e.stopImmediatePropagation(); }
+    else if ((e.key === 'c' || e.key === 'C') && S.editing) {
+      const j = S.shotJSON();
+      navigator.clipboard?.writeText(j).catch(() => {});
+      console.log('[scene3d] shot:', j);
+      S.hud(`<b>ショットをコピーしました</b><br><code>${j}</code>`, 5000);
+    } else if (S.editing && ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp'].includes(e.key)) {
+      e.stopImmediatePropagation(); // 編集中はページ送りしない
+    }
+  }, true);
+}

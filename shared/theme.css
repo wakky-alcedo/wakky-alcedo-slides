@@ -1,0 +1,80 @@
+/* ==========================================================================
+   ArTe slide theme
+   パレットは ArTe 企画ページ（arte.alcedoworks.com/robot-shooting）由来。
+   色を変えるときはここの変数だけを書き換える。
+   ========================================================================== */
+@import url("fonts/fonts.css");
+
+:root {
+  /* --- パレット --- */
+  --paper:   #F0F8FF;   /* 背景（紙） */
+  --grid:    #DAE6F0;   /* 方眼・チェック柄 */
+  --tint:    #DDE8F5;   /* カードの下地 */
+  --ink:     #0A0742;   /* 文字・輪郭線（濃紺） */
+  --orange:  #F05F24;   /* 主アクセント：動き・強調 */
+  --mustard: #F0BE43;   /* 副アクセント：ラベル・付せん */
+  --stage:   #04040F;   /* 映像の背景 */
+  --white:   #FFFFFF;
+  --ink-60:  rgba(10, 7, 66, .6);
+  --ink-25:  rgba(10, 7, 66, .25);
+
+  /* --- 書体 --- */
+  --f-title: "Dela Gothic One", "Bangers", sans-serif;
+  --f-latin: "Bangers", "Dela Gothic One", sans-serif;
+  --f-body:  "M PLUS 1p", "Hiragino Sans", "Yu Gothic", sans-serif;
+
+  /* --- 線と影（手描き寄りの硬い影。ぼかし影は使わない） --- */
+  --line: 4px;
+  --shadow: 8px 8px 0 var(--ink);
+  --shadow-sm: 5px 5px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--f-body);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+
+/* 方眼の背景（企画ページの斜線＋ドットを方眼に置き換えたもの） */
+.bg-grid {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 2px, transparent 2px),
+    linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+  background-size: 60px 60px;
+  background-position: -1px -1px;
+}
+.bg-check {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(45deg, var(--grid) 25%, transparent 25%, transparent 75%, var(--grid) 75%),
+    linear-gradient(45deg, var(--grid) 25%, transparent 25%, transparent 75%, var(--grid) 75%);
+  background-size: 80px 80px;
+  background-position: 0 0, 40px 40px;
+}
+
+/* 部品 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  border: 2px solid var(--ink); background: var(--white);
+  padding: .45em .9em; border-radius: 8px; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink); font-weight: 700;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:hover { background: var(--mustard); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--orange); color: var(--white); }
+.btn.on { background: var(--ink); color: var(--paper); }
+.btn[disabled] { opacity: .4; pointer-events: none; }
+
+.sticker {
+  display: inline-block; font-family: var(--f-title);
+  background: var(--mustard); color: var(--ink);
+  border: 3px solid var(--ink); padding: .15em .6em;
+  box-shadow: var(--shadow-sm); transform: rotate(-3deg);
+}
+.latin { font-family: var(--f-latin); letter-spacing: .04em; }

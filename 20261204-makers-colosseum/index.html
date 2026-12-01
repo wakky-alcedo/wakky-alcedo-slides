@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>対戦型ロボットシューティングゲーム｜ArTe｜第2回メーカーズコロシアム</title>
+<link rel="icon" href="media/arte-logo.png">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/engine.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div class="deck">
+
+<!-- ===================================================================
+     0. タイトル（発表前に表示）
+     =================================================================== -->
+<section class="slide bg-grid s-title" data-id="title">
+  <div class="event sticker">第2回 メーカーズコロシアム</div>
+  <h1 class="title">
+    <span class="t-small">対戦型</span>
+    <span class="t-line"><em>ロボット</em></span>
+    <span class="t-line">シューティング</span>
+    <span class="t-line">ゲーム</span>
+  </h1>
+  <div class="t-rail" aria-hidden="true"></div>
+  <div class="byline">
+    <img src="media/arte-logo.png" alt="ArTe" class="logo">
+    <div>
+      <div class="team">ArTe</div>
+      <div class="who">立脇 拓（東京科学大学）</div>
+    </div>
+  </div>
+  <svg class="t-art" viewBox="0 0 760 760" aria-hidden="true">
+    <!-- 弾道（点線） -->
+    <path d="M40 700 Q 260 120 560 300" fill="none" stroke="var(--ink)" stroke-width="6" stroke-dasharray="2 22" stroke-linecap="round"/>
+    <circle cx="300" cy="300" r="26" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/>
+    <!-- 的 -->
+    <g transform="translate(560 300)">
+      <circle r="170" fill="var(--white)" stroke="var(--ink)" stroke-width="8"/>
+      <circle r="125" fill="var(--orange)" stroke="var(--ink)" stroke-width="6"/>
+      <circle r="80" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/>
+      <circle r="38" fill="var(--orange)" stroke="var(--ink)" stroke-width="6"/>
+    </g>
+    <text x="440" y="560" class="pow">HIT!</text>
+  </svg>
+  <a class="qr-card" href="https://arte.alcedoworks.com/robot-shooting/">
+    <img src="media/qr-robot-shooting.svg" alt="企画ページのQRコード">
+    <span>企画ページ</span>
+  </a>
+  <div class="date latin">2026.12.04</div>
+</section>
+
+<!-- ===================================================================
+     1. つかみ（0:00–0:15）
+     =================================================================== -->
+<section class="slide s-hook" data-id="hook">
+  <div class="media full"><video src="media/01-hook.mp4" data-play="enter"></video></div>
+  <div class="lower">
+    <span class="sticker">学園祭で、子どもたちが対戦！</span>
+    <div class="lower-title">対戦型ロボットシューティングゲーム</div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     2. ルール＋機体の動き（0:15–0:40）
+     =================================================================== -->
+<section class="slide bg-grid s-moves" data-id="moves">
+  <header class="sh"><h2 class="sh-ja">動く、かわす、ねらい撃つ</h2></header>
+  <div class="robot-view frame-ink">
+    <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
+    <div class="media only-nodemo"><video src="media/02-robot.mp4" data-segs="1:0-end"></video></div>
+    <span class="cap">ロボット</span>
+  </div>
+  <div class="ctrl-view frame-ink">
+    <div class="media"><video src="media/02-controller.mp4" data-segs="1:0-6,2:6-12,3:12-18,4:18-end"></video></div>
+    <span class="cap">コントローラ</span>
+  </div>
+</section>
+
+<!-- ===================================================================
+     3. 実績（0:40–0:50）
+     =================================================================== -->
+<section class="slide bg-check s-results" data-id="results">
+  <header class="sh"><h2 class="sh-ja">3つのイベントで遊んでもらった</h2></header>
+  <div class="photos">
+    <figure class="ph ph1 media"><img src="media/03-koudaisai.jpg" alt="工大祭の様子"><figcaption><b>工大祭</b><span>10/10–11　大岡山</span></figcaption><span class="count"><i data-count="42">42</i><small>人</small></span></figure>
+    <figure class="ph ph2 media"><img src="media/03-ochasai.jpg" alt="お茶祭の様子"><figcaption><b>お茶祭</b><span>10/17–18　湯島</span></figcaption><span class="count"><i data-count="146">146</i><small>人</small></span></figure>
+    <figure class="ph ph3 media"><img src="media/03-toshimakko.jpg" alt="としまっ子フェスの様子"><figcaption><b>としまっ子フェス</b><span>11/1　2台で対戦</span></figcaption><span class="count"><i data-count="46">46</i><small>人</small></span></figure>
+  </div>
+  <div class="totals">
+    <div class="tot main"><small>体験した人</small><b><i data-count="234">234</i><span>人</span></b></div>
+    <div class="tot"><small>来場</small><b><span class="approx">約</span><i data-count="400">400</i><span>人</span></b></div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     4. 設計の軸（0:50–1:25）
+     =================================================================== -->
+<section class="slide bg-grid s-concept" data-id="concept">
+  <header class="sh"><h2 class="sh-ja">前回から変わらない、設計の軸</h2></header>
+  <div class="prev-work frame-ink">
+    <div class="media"><video src="media/04-rhythm.mp4" data-play="enter" loop></video></div>
+    <span class="sticker prev-tag">前回：空間リズムゲーム</span>
+  </div>
+  <div class="concepts">
+    <div class="cc rise" data-in="1">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 88V46a7 7 0 0 1 14 0v-8a7 7 0 0 1 14 0v4a7 7 0 0 1 14 0v6a7 7 0 0 1 14 0v22c0 12-8 20-20 20H46C38 90 30 86 30 88Z" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M44 46V18a7 7 0 0 1 14 0v28" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M12 22l10 6M10 40h12M16 6l8 10" stroke="var(--orange)" stroke-width="6" stroke-linecap="round"/></svg>
+      <div><small>テレビゲームとちがって</small><b>現物に触れる体験</b></div>
+    </div>
+    <div class="cc rise" data-in="2">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="28" r="14" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M10 88c0-20 10-34 24-34s24 14 24 34Z" fill="var(--orange)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><circle cx="72" cy="46" r="10" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M54 88c0-14 7-24 18-24s18 10 18 24Z" fill="var(--mustard)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/></svg>
+      <div><small>ひとりで遊ぶのではなく</small><b>親子など複数人で遊べる</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     5. ロボット：機械（1:25–1:45）
+     =================================================================== -->
+<section class="slide scene-slide s-mech" data-id="mech">
+  <div class="real-view media" data-in="4"><video src="media/05-real.mp4" data-segs="4:0-end"></video><span class="sticker real-tag">実物</span></div>
+  <header class="sh"><h2 class="sh-ja">装填から発射までを1台に</h2></header>
+
+  <div class="detour" data-for="crank">
+    <div class="dt-tag"><span class="latin">BRANCH</span> ちょっと寄り道 1/2</div>
+    <h3>倍速クランク</h3>
+    <div class="dt-body crank-wrap">
+      <svg class="crank" viewBox="-260 -170 760 340" aria-label="倍速クランクの動き"></svg>
+    </div>
+  </div>
+
+  <div class="detour" data-for="gear">
+    <div class="dt-tag"><span class="latin">BRANCH</span> ちょっと寄り道 2/2</div>
+    <h3>1モータで送りと装填まで</h3>
+    <div class="dt-body gear-wrap">
+      <svg class="gears" viewBox="-100 -100 200 200" aria-label="歯車列"></svg>
+      <div class="gear-side">
+        <div class="g-ratio"><small>青 : 黄 の回転比</small><b class="g-ratio-v">9 : 1</b><span class="g-verdict">目標 15 : 1 に届かない</span></div>
+        <div class="g-meter"><small>歯数・モジュールの組み合わせを全探索</small><div class="bar"><i></i></div><div class="g-count"><b class="g-tried">0</b> 組を調べて <b class="g-found">0</b> 件が成立</div></div>
+        <ol class="g-ticker"></ol>
+      </div>
+    </div>
+    <p class="dt-note">干渉・かみ合い・既存部品との距離をすべて満たす歯車列を、最適化プログラムで決めた</p>
+  </div>
+</section>
+
+<!-- ===================================================================
+     6. ロボット：回路・制御（1:45–2:00）
+     =================================================================== -->
+<section class="slide scene-slide s-circuit" data-id="circuit">
+  <header class="sh"><h2 class="sh-ja">生成AIで基板を設計</h2></header>
+  <div class="detour" data-for="sch">
+    <div class="dt-tag"><span class="latin">BRANCH</span> ちょっと寄り道</div>
+    <h3>回路図は <em>AI</em> がつくった</h3>
+    <div class="dt-body media contain"><img src="media/06-schematic.png" alt="AIで作った回路図"></div>
+  </div>
+  <div class="detour" data-for="board">
+    <div class="dt-tag"><span class="latin">BRANCH</span> ちょっと寄り道</div>
+    <h3>基板の配線は <em>人の手</em> で</h3>
+    <div class="dt-body media contain"><img src="media/06-board.png" alt="手で配線した基板"></div>
+  </div>
+  <div class="aside-chip sticker pop" data-in="3">デバッグも AI と一緒に</div>
+</section>
+
+<!-- ===================================================================
+     7. コントローラ（2:00–2:10）
+     =================================================================== -->
+<section class="slide scene-slide s-controller" data-id="controller">
+  <header class="sh"><h2 class="sh-ja">子どもでも扱えるコントローラ</h2></header>
+  <div class="callout pop" data-in="1"><b>操作は 2自由度</b>だけ<small>左右に動く・砲塔を回す</small></div>
+  <div class="callout c2 sticker pop" data-in="1">戦闘機風の操縦桿</div>
+</section>
+
+<!-- ===================================================================
+     8. 体験設計：LEDディスプレイ（2:10–2:30）
+     =================================================================== -->
+<section class="slide scene-slide s-display" data-id="display">
+  <header class="sh"><h2 class="sh-ja">ひと目でわかる、試合の状況</h2></header>
+  <ul class="hud rise" data-in="1">
+    <li><span class="latin">TIME</span>残り時間</li>
+    <li><span class="latin">HP</span>HP</li>
+    <li><span class="latin">AMMO</span>残弾</li>
+  </ul>
+  <div class="lowammo pop" data-in="2">
+    <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 30h18l22-18v56L28 50H10Z" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M66 26q12 14 0 28M82 16q22 24 0 48" fill="none" stroke="var(--orange)" stroke-width="7" stroke-linecap="round" class="keep-anim wave"/></svg>
+    <div><b>残弾が少ないと<br>低い音で知らせる</b><small>気づかずに撃ち切ってしまう子がいたので追加</small></div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     9. 現場・感想（2:30–2:50）
+     =================================================================== -->
+<section class="slide s-field" data-id="field">
+  <div class="media full faint"><video src="media/09-field.mp4" data-play="enter" loop></video></div>
+  <header class="sh"><h2 class="sh-ja">子どもたちに遊んでもらって</h2></header>
+  <ol class="lessons">
+    <li class="ls pop" data-in="0"><span class="n latin">1</span><b>工大祭の1日目は動かなかった</b><small>的が反応しない → 固定を強化</small></li>
+    <li class="ls pop" data-in="1"><span class="n latin">2</span><b>実況が大事</b></li>
+    <li class="ls pop" data-in="2"><span class="n latin">3</span><b>並んでいる人で展示を隠さない動線に</b></li>
+    <li class="ls pop" data-in="3"><span class="n latin">4</span><b>操縦桿を縦に動かす人がいた</b><small>仰角は今回つけられなかった → 次で対応</small></li>
+  </ol>
+</section>
+
+<!-- ===================================================================
+     10. これから（2:50–3:00）
+     =================================================================== -->
+<section class="slide bg-grid s-next" data-id="next">
+  <header class="sh"><h2 class="sh-ja">これから</h2></header>
+  <div class="next-event">
+    <span class="sticker">次の出展</span>
+    <b>青少年のための<br>科学の祭典<br>東三河大会</b>
+    <span class="latin when">2027.1.23 – 1.24</span>
+  </div>
+  <div class="improve rise" data-in="1">
+    <h3>次の改良</h3>
+    <ul>
+      <li><b>仰角を変えられるようにする</b></li>
+      <li><b>命中精度（再現性）を上げる</b><small>上下ローラのインホイール化</small></li>
+    </ul>
+  </div>
+  <div class="links">
+    <img src="media/qr-robot-shooting.svg" alt="企画ページのQRコード" class="qr">
+    <div><b>企画ページ</b>arte.alcedoworks.com/robot-shooting<br><b>Instagram</b>@arte.festalab</div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     A-1〜A-4 質疑用（通常の送りでは表示しない）
+     =================================================================== -->
+<section class="slide s-app s-pv" data-id="a1-pv">
+  <div class="media full contain"><video src="media/a1-pv.mp4" data-play="enter" controls></video></div>
+  <a class="back-qa btn" data-goto="qa">← 質疑の画面へ（Q）</a>
+</section>
+
+<section class="slide bg-grid s-app" data-id="a2-system">
+  <header class="sh"><h2 class="sh-ja">システム構成</h2></header>
+  <div class="app-body media contain"><img src="media/a2-system.png" alt="システム構成図"></div>
+  <a class="back-qa btn" data-goto="qa">← 質疑の画面へ（Q）</a>
+</section>
+
+<section class="slide bg-grid s-app s-cost" data-id="a3-cost">
+  <header class="sh"><h2 class="sh-ja">制作費</h2></header>
+  <table class="cost">
+    <thead><tr><th>項目</th><th>内容</th><th class="num">金額</th></tr></thead>
+    <tbody>
+      <tr><td>ロボット（機構）</td><td>モータ・材料・3Dプリント</td><td class="num tbd">—</td></tr>
+      <tr><td>ロボット（回路）</td><td>基板・マイコン・電源</td><td class="num tbd">—</td></tr>
+      <tr><td>コントローラ</td><td>操縦桿・MDF・マイコン</td><td class="num tbd">—</td></tr>
+      <tr><td>的・LEDディスプレイ</td><td>LEDパネル・スイッチ・フレーム</td><td class="num tbd">—</td></tr>
+      <tr><td>レール・土台</td><td>アルミフレーム・木材</td><td class="num tbd">—</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">合計（2台分）</td><td class="num tbd">—</td></tr></tfoot>
+  </table>
+  <a class="back-qa btn" data-goto="qa">← 質疑の画面へ（Q）</a>
+</section>
+
+<section class="slide bg-grid s-app s-target" data-id="a4-target">
+  <header class="sh"><h2 class="sh-ja">的が反応しない問題</h2></header>
+  <div class="tg-pair">
+    <figure class="tg">
+      <figcaption><span class="sticker">原因</span>当たった衝撃が、土台と化粧板の歪みに逃げていた</figcaption>
+      <svg viewBox="0 0 600 420" aria-hidden="true">
+        <rect x="40" y="350" width="520" height="34" fill="var(--tint)" stroke="var(--ink)" stroke-width="5"/>
+        <path d="M120 350 Q 300 316 480 350" fill="none" stroke="var(--orange)" stroke-width="6" stroke-dasharray="10 10"/>
+        <rect x="250" y="120" width="26" height="230" fill="var(--white)" stroke="var(--ink)" stroke-width="5" transform="rotate(-7 263 350)"/>
+        <g transform="rotate(-7 263 350)"><circle cx="263" cy="110" r="62" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><circle cx="263" cy="110" r="30" fill="var(--orange)" stroke="var(--ink)" stroke-width="5"/></g>
+        <circle cx="70" cy="110" r="22" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
+        <path d="M100 110h80" stroke="var(--ink)" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <path d="M330 300q40 20 60 60M350 270q60 30 90 84" fill="none" stroke="var(--orange)" stroke-width="6" stroke-linecap="round"/>
+        <text x="410" y="250" class="svg-note">ゆがみ</text>
+        <text x="300" y="410" class="svg-note" text-anchor="middle">スイッチまで衝撃が届かない</text>
+      </svg>
+    </figure>
+    <figure class="tg rise" data-in="1">
+      <figcaption><span class="sticker ok">対策</span>固定を強化して、衝撃をスイッチに集める</figcaption>
+      <svg viewBox="0 0 600 420" aria-hidden="true">
+        <rect x="40" y="350" width="520" height="34" fill="var(--tint)" stroke="var(--ink)" stroke-width="5"/>
+        <path d="M200 350l40-70h46l40 70" fill="var(--mustard)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="250" y="120" width="26" height="230" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
+        <circle cx="263" cy="110" r="62" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><circle cx="263" cy="110" r="30" fill="var(--orange)" stroke="var(--ink)" stroke-width="5"/>
+        <circle cx="70" cy="110" r="22" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
+        <path d="M100 110h80" stroke="var(--ink)" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <rect x="300" y="160" width="40" height="26" fill="var(--orange)" stroke="var(--ink)" stroke-width="5"/>
+        <text x="352" y="182" class="svg-note">スイッチ ON</text>
+        <text x="300" y="410" class="svg-note" text-anchor="middle">補強ブラケットで支柱を固定</text>
+      </svg>
+    </figure>
+  </div>
+  <a class="back-qa btn" data-goto="qa">← 質疑の画面へ（Q）</a>
+</section>
+
+<!-- ===================================================================
+     質疑応答（最後の画面）
+     =================================================================== -->
+<section class="slide bg-grid s-qa" data-id="qa">
+  <header class="sh"><h2 class="sh-ja">質疑応答</h2></header>
+  <p class="qa-lead">ありがとうございました</p>
+  <nav class="qa-grid">
+    <button data-goto="hook"><b class="latin">1</b>つかみの映像</button>
+    <button data-goto="moves"><b class="latin">2</b>ルールと機体の動き</button>
+    <button data-goto="results"><b class="latin">3</b>実績</button>
+    <button data-goto="concept"><b class="latin">4</b>設計の軸</button>
+    <button data-goto="mech"><b class="latin">5</b>機械・装填機構</button>
+    <button data-goto="circuit"><b class="latin">6</b>回路・制御</button>
+    <button data-goto="controller"><b class="latin">7</b>コントローラ</button>
+    <button data-goto="display"><b class="latin">8</b>LEDディスプレイ</button>
+    <button data-goto="field"><b class="latin">9</b>現場で学んだこと</button>
+    <button data-goto="next"><b class="latin">10</b>これから</button>
+    <button data-goto="a1-pv" class="app"><b class="latin">A1</b>30秒PV</button>
+    <button data-goto="a2-system" class="app"><b class="latin">A2</b>システム構成</button>
+    <button data-goto="a3-cost" class="app"><b class="latin">A3</b>制作費</button>
+    <button data-goto="a4-target" class="app"><b class="latin">A4</b>的が反応しない問題</button>
+  </nav>
+  <div class="qa-qr">
+    <img src="media/qr-robot-shooting.svg" alt="企画ページのQRコード">
+    <span>企画ページ</span>
+  </div>
+  <div class="qa-team"><img src="media/arte-logo.png" alt="" class="logo"> ArTe　立脇 拓</div>
+</section>
+
+</div>
+
+<script src="../shared/engine.js"></script>
+<script src="vendor/gearcore.js"></script>
+<script src="deck.js"></script>
+<script>ArteDeck.init(DECK);</script>
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js", "three/addons/": "../shared/vendor/three/addons/" } }</script>
+<script type="module" src="../shared/scene3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+/* ==========================================================================
+   第2回メーカーズコロシアム（2026-12-04）スライド定義
+   - slides[].steps：進むボタンを押すごとの段階。label は発表者画面の「次に押すと…」に出る
+       serial：そのステップに入ったときに ESP32 へ送るコマンド（デモありのときだけ）
+       detour：寄り道パネルの名前（index.html の .detour[data-for]）
+   - at / dur：発表開始からの予定時刻と長さ（秒）。発表者画面のペース表示に使う
+   - notes：原稿（README の原稿欄）。HTML 可
+   ========================================================================== */
+window.DECK = {
+  id: '20261204-makers-colosseum',
+  title: '対戦型ロボットシューティングゲーム',
+  defaults: { talk: 180, qa: 180 },
+
+  slides: [
+    { id: 'title', no: 0, title: 'タイトル', noRail: true,
+      steps: [{ label: 'タイトルを表示（発表前）' }],
+      notes: '<p class="aside">発表前に表示しておく。進むと発表タイマーが自動で始まる。</p>' },
+
+    { id: 'hook', no: 1, title: '概要・つかみ', at: 0, dur: 15,
+      steps: [{ label: '子どもたちが対戦している映像（17秒）を再生' }],
+      notes: '私が発表するのは、学園祭などで子どもたちに遊んでもらった、対戦ロボットシューティングゲームです。<br>このように、こどもたちがロボットを実際に操作し、相手ロボットの的を狙います。子供の頃に遊んで楽しかった輪ゴム銃やロボットからこれを発想しました。' },
+
+    { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 25,
+      steps: [
+        { label: 'ロボット（カメラ）とコントローラを表示', serial: 'STOP' },
+        { label: '① レール移動', serial: 'DEMO RAIL' },
+        { label: '② 砲塔の旋回', serial: 'DEMO YAW' },
+        { label: '③ 射出速度の調整', serial: 'DEMO SPEED' },
+        { label: '④ 発射', serial: 'DEMO FIRE' },
+      ],
+      notes: '的に当てると相手のHPが減り、制限時間内に多く削った方が勝ちです。<br>ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<p class="aside">押すたびにロボットがその動きを続ける（次を押すまで）。スライドを離れると STOP を送る。</p>' },
+
+    { id: 'results', no: 3, title: '実績', at: 40, dur: 10,
+      steps: [{ label: '3イベントの写真と体験人数' }],
+      notes: '3つのイベントで、およそ400人が来場し、200人以上の方に体験いただきました。' },
+
+    { id: 'concept', no: 4, title: '設計の軸', at: 50, dur: 35,
+      steps: [
+        { label: '前回のリズムゲームの映像' },
+        { label: 'コンセプト① 現物に触れる体験' },
+        { label: 'コンセプト② 親子など複数人で遊べる' },
+      ],
+      notes: '私たちは、前回この場で発表させていただいた、空間リズムゲームのときから、「テレビゲームと違って、現物に触れる体験を提供すること」、「親子など複数人で遊べること」をコンセプトにしてきました。' },
+
+    // ---- 5〜8 は 1 つの 3D 空間（DECK.scene）をカメラが移動する ----
+    { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
+      steps: [
+        { label: '3D空間へ：ロボットが倍速クランクまで組み上がる', shot: 'robot', build: 4, focus: null, buildFrom: 0, shotFrom: 'far' },
+        { label: '寄り道：倍速クランクに寄る', detour: 'crank', shot: 'crank', focus: 'crank' },
+        { label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
+        { label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
+        { label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
+      ],
+      notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
+
+    { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 105, dur: 15, scene: true,
+      steps: [
+        { label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
+        { label: '寄り道：AIで作った回路図', detour: 'sch', shot: 'circuit-side', focus: 'circuit' },
+        { label: '寄り道のまま：基板の配線は人力', detour: 'board', shot: 'circuit-side', focus: 'circuit' },
+        { label: '本線に戻る：デバッグもAIで', shot: 'circuit', focus: 'circuit' },
+      ],
+      notes: '<p class="aside">（原稿未記入）要点：生成AIで基板を設計／回路図はAI、配線は人力／デバッグもAIでやった</p>' },
+
+    { id: 'controller', no: 7, title: 'コントローラ', at: 120, dur: 10, scene: true,
+      steps: [
+        { label: 'ロボットの後ろのコントローラへ移動', shot: 'controller', focus: 'controller', build: 99 },
+        { label: '「操作は2自由度」を表示' },
+      ],
+      notes: '子どもでも扱えるよう操作の自由度を2自由度に絞った（戦闘機風の操縦桿かっこいいでしょ）' },
+
+    { id: 'display', no: 8, title: '体験設計：LEDディスプレイ', at: 130, dur: 20, scene: true,
+      steps: [
+        { label: 'LEDディスプレイへ移動', shot: 'display', focus: 'display', build: 99 },
+        { label: '残り時間・HP・残弾' },
+        { label: '残弾が少ないと低音で知らせる' },
+      ],
+      notes: '残弾が少ないと低音で知らせる機能は、現場で気づかないうちに打ち切ってしまう子がいたために追加した機能です。' },
+
+    { id: 'field', no: 9, title: '現場・感想', at: 150, dur: 20,
+      steps: [
+        { label: '① 工大祭1日目は動かず' },
+        { label: '② 実況が大事' },
+        { label: '③ 動線' },
+        { label: '④ 操縦桿を縦に動かす人' },
+      ],
+      notes: '<ul><li>工大祭1日目は動かず</li><li>実況が大事</li><li>並んでいる人で展示を隠さないように動線を組もう</li><li>実は仰角を付ける予定で今回ついていなかったので、操縦桿を縦に動かしてしまう人がいた</li></ul>' },
+
+    { id: 'next', no: 10, title: 'これから', at: 170, dur: 10,
+      steps: [
+        { label: '1月 青少年のための科学の祭典 東三河大会' },
+        { label: '次の改良' },
+      ],
+      notes: '<p class="aside">（原稿未記入）要点：1月に青少年のための科学の祭典 東三河大会に出展予定／仰角を変化できるようにする／命中精度（再現性）向上</p>' },
+
+    // ---- 質疑用（通常の送りでは飛ばす） ----
+    { id: 'a1-pv', no: 'A1', title: '30秒PV', hidden: true, steps: [{ label: 'PVを再生' }],
+      notes: '<p class="aside">質疑の時間には流さない。手元用。</p>' },
+    { id: 'a2-system', no: 'A2', title: 'システム構成', hidden: true, steps: [{ label: 'システム構成図' }] },
+    { id: 'a3-cost', no: 'A3', title: '制作費', hidden: true, steps: [{ label: '制作費の内訳' }] },
+    { id: 'a4-target', no: 'A4', title: '的が反応しない問題', hidden: true,
+      steps: [{ label: '原因' }, { label: '対策' }] },
+
+    { id: 'qa', no: 'Q', title: '質疑応答', noRail: true,
+      steps: [{ label: '質疑応答（クリックで各スライドへ）' }],
+      notes: '<p class="aside">タイルをクリックするとそのスライドへ。Q キーでこの画面に戻る。</p>' },
+  ],
+
+  // ---- 3D シーン（shared/scene3d.js）----
+  // robot.glb は Overall_MockRail.stp を tools/step2glb.py で変換したもの。
+  // groups（どの部品をどのまとまりとして扱うか）と shots（カメラ位置）は、確認してから入れる。
+  scene: {
+    models: [
+      { url: 'media/robot.glb' },
+    ],
+    groups: {},
+    assembly: [],
+    edges: true,
+    shots: {},
+  },
+
+  hooks: {},
+};
+
+/* ==========================================================================
+   スライドごとの動き
+   ========================================================================== */
+(function () {
+  const H = window.DECK.hooks;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // ---- 3. 実績：数字のカウントアップ ----
+  H.results = {
+    enter({ el, instant, preview }) {
+      el.querySelectorAll('[data-count]').forEach((n, j) => {
+        const to = +n.dataset.count;
+        if (instant || preview) { n.textContent = to; return; }
+        const t0 = performance.now() + (n.closest('.tot') ? 1000 : 300 + j * 250), dur = 900;
+        const f = (t) => {
+          const p = Math.min(1, Math.max(0, (t - t0) / dur));
+          n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) n._raf = requestAnimationFrame(f);
+        };
+        cancelAnimationFrame(n._raf);
+        n._raf = requestAnimationFrame(f);
+      });
+    },
+    step(ctx) { if (ctx.replay) this.enter(ctx); },
+  };
+
+  // ---- 5. 倍速クランク ----
+  // ※ 実機の機構に合わせて要修正。今はクランク＋スライダの一般形で描いている。
+  const crank = {
+    raf: 0,
+    build(svg) {
+      if (svg._built) return;
+      svg._built = true;
+      svg.innerHTML = `
+        <rect x="-240" y="-150" width="720" height="300" fill="none"/>
+        <path d="M-10 60H460" stroke="var(--ink)" stroke-width="4" stroke-dasharray="14 10"/>
+        <rect class="slider" x="0" y="34" width="110" height="52" fill="var(--orange)" stroke="var(--ink)" stroke-width="5"/>
+        <line class="rod" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="-120" cy="60" r="96" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
+        <line class="arm" stroke="var(--mustard)" stroke-width="20" stroke-linecap="round"/>
+        <circle cx="-120" cy="60" r="12" fill="var(--ink)"/>
+        <circle class="pin" r="10" fill="var(--white)" stroke="var(--ink)" stroke-width="5"/>
+        <text x="-120" y="-60" text-anchor="middle" class="lbl">モータ</text>
+        <text x="290" y="10" text-anchor="middle" class="lbl">送り</text>`;
+    },
+    start(svg) {
+      this.build(svg);
+      cancelAnimationFrame(this.raf);
+      const arm = svg.querySelector('.arm'), rod = svg.querySelector('.rod'), sl = svg.querySelector('.slider'), pin = svg.querySelector('.pin');
+      const cx = -120, cy = 60, r = 80, L = 300;
+      const t0 = performance.now();
+      const f = (t) => {
+        const th = ((t - t0) / 1000) * Math.PI * 1.2;
+        const px = cx + r * Math.cos(th), py = cy + r * Math.sin(th);
+        const sx = px + Math.sqrt(L * L - (py - cy) * (py - cy));
+        arm.setAttribute('x1', cx); arm.setAttribute('y1', cy); arm.setAttribute('x2', px); arm.setAttribute('y2', py);
+        rod.setAttribute('x1', px); rod.setAttribute('y1', py); rod.setAttribute('x2', sx); rod.setAttribute('y2', cy);
+        pin.setAttribute('cx', px); pin.setAttribute('cy', py);
+        sl.setAttribute('x', sx - 10);
+        this.raf = requestAnimationFrame(f);
+      };
+      this.raf = requestAnimationFrame(f);
+    },
+    stop() { cancelAnimationFrame(this.raf); },
+  };
+
+  // ---- 5. 歯車列の最適化（gearcore.js を実際に回す） ----
+  // 採用した解。null のときは成立解のうち余裕（score）が最大のものを表示する。
+  //   例: { m1: 1.5, m2: 1.5, zr: 14, zb: 16, zg1: 40, zg2: 40, zy: 105 }
+  const GEAR_PICK = null;
+
+  const gear = {
+    search: null, results: [], started: false, done: false, raf: 0, timer: 0,
+    G: () => window.GearCore,
+    cfg() { return Object.assign({}, this.G().DEFAULTS, { ratioTolPct: 0 }); },
+    // ページを開いたら裏で探索しておく（数秒〜）
+    precompute() {
+      if (this.started || !this.G()) return;
+      this.started = true;
+      const s = this.G().createSearch({ ratioTolPct: 0 });
+      this.search = s;
+      const loop = () => {
+        s.step(12);
+        if (!s.done) this.timer = setTimeout(loop, 4);
+        else this.done = true;
+      };
+      setTimeout(loop, 1500);
+    },
+    pick() {
+      const R = this.search ? this.search.results : [];
+      if (!R.length) return null;
+      if (GEAR_PICK) {
+        const hit = R.find((r) => ['m1', 'm2', 'zr', 'zb', 'zg1', 'zg2', 'zy'].every((k) => r[k] === GEAR_PICK[k] || (k === 'zr' && r.zrList.includes(GEAR_PICK.zr))));
+        if (hit) return Object.assign({}, hit, { zr: GEAR_PICK.zr });
+      }
+      return R.reduce((a, b) => (b.score > a.score ? b : a));
+    },
+    // 1 つの解を SVG に描く
+    layout(r, svg) {
+      const G = this.G(), cfg = this.cfg();
+      const s = { m1: r.m1, m2: r.m2, zr: r.zr, zb: r.zb, zg1: r.zg1, zg2: r.zg2, zy: r.zy };
+      const D = G.derive(cfg, s);
+      let P = r.pl ? G.positions(cfg, s, D, r.pl) : null;
+      if (!P && r.centers) P = r.centers;
+      if (!P) return null;
+      const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const wrap = (t, p) => t - p * Math.round(t / p);
+      const beta = ang([0, 0], P.G);
+      const ph = { Y: beta, G2: beta, G1: D.layered ? ang(P.G, P.B) : beta };
+      for (const [id, c] of [['B', P.B], ['R', P.R]]) {
+        const g = D[id], gam = ang(P.G, c), p1 = (2 * Math.PI) / D.G1.z;
+        const eps = wrap(ph.G1 - gam, p1);
+        ph[id] = gam + Math.PI - (eps * D.G1.z) / g.z + Math.PI / g.z;
+      }
+      const list = [['Y', [0, 0], 'var(--mustard)'], ['G1', P.G, '#3BAA5C']];
+      if (D.layered) list.push(['G2', P.G, '#7FD08F']);
+      list.push(['R', P.R, 'var(--orange)'], ['B', P.B, '#2F6FD6']);
+      const deg = (x) => (x * 180) / Math.PI;
+      const parts = G.PARTS.filter((p) => !p.purpleOnly).map((p) => `<path class="part" d="M${p.poly.map((q) => q.join(' ')).join('L')}Z"/>`).join('');
+      const gears = list.map(([id, c, col]) => {
+        const pts = G.toothOutline(D[id], cfg, 0, 4);
+        const d = 'M' + pts.map((q) => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z';
+        return `<g transform="translate(${c[0]} ${c[1]})"><g class="rot" data-id="${id}" data-ph="${deg(ph[id])}" transform="rotate(${deg(ph[id])})">
+          <path class="gear" d="${d}" fill="${D[id].internal ? 'none' : col}" fill-opacity="${D[id].internal ? 0 : 0.85}" stroke="${D[id].internal ? col : 'var(--ink)'}" stroke-width="${D[id].internal ? 3 : 0.7}"/>
+          ${D[id].internal ? '' : '<circle r="1.6" fill="var(--ink)"/><path d="M0 0H' + (D[id].d / 2 - 2).toFixed(1) + '" stroke="var(--ink)" stroke-width=".8"/>'}</g></g>`;
+      }).join('');
+      svg.innerHTML = `<g transform="scale(1 -1)">${parts}${gears}</g>`;
+      // 角速度（赤 = 1）: 外歯車どうしは逆回転、内歯車は同方向
+      const wR = 1, wG = (-wR * D.R.z) / D.G1.z, wB = (-wG * D.G1.z) / D.B.z, wY = (wG * D.G2.z) / D.Y.z;
+      svg._w = { R: wR, G1: wG, G2: wG, B: wB, Y: wY };
+      return D;
+    },
+    spin(svg, speed) {
+      cancelAnimationFrame(this.raf);
+      const rots = Array.from(svg.querySelectorAll('.rot'));
+      const t0 = performance.now();
+      const f = (t) => {
+        const a = ((t - t0) / 1000) * speed;
+        rots.forEach((g) => g.setAttribute('transform', `rotate(${+g.dataset.ph + a * svg._w[g.dataset.id]})`));
+        this.raf = requestAnimationFrame(f);
+      };
+      this.raf = requestAnimationFrame(f);
+    },
+    // 寄り道に入ったときの演出：現行設計（9:1）→ 探索 → 採用解（15:1）
+    play(el, instant) {
+      const svg = el.querySelector('.gears');
+      const $ = (s) => el.querySelector(s);
+      const ratio = $('.g-ratio-v'), verdict = $('.g-verdict'), bar = $('.g-meter .bar i');
+      const tried = $('.g-tried'), found = $('.g-found'), ticker = $('.g-ticker');
+      clearTimeout(this.seq); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.cnt);
+      const G = this.G();
+      if (!G) return;
+      this.precompute();
+      const S = this.search;
+      const old = { m1: 1.2, m2: 1.2, zr: 12, zb: 15, zg1: 35, zg2: 35, zy: 135 };
+      const ref = G.FIG2_REFERENCE.center;
+      const showFinal = () => {
+        const p = this.pick();
+        if (!p) { verdict.textContent = '探索中…'; this.seq = setTimeout(showFinal, 400); return; }
+        this.layout(p, svg);
+        this.spin(svg, 260);
+        const rv = p.ratio;
+        ratio.textContent = (Math.round(rv * 10) / 10) + ' : 1';
+        verdict.textContent = '目標 15 : 1 を満たす'; verdict.classList.add('ok');
+        bar.style.width = '100%';
+        tried.textContent = (S ? S.total : 0).toLocaleString();
+        found.textContent = (S ? S.results.length : 0).toLocaleString();
+        const li = document.createElement('li');
+        li.className = 'pick';
+        li.textContent = `採用  m${p.m1}  赤${p.zr} 青${p.zb} 緑${p.zg1}${p.layered ? '/' + p.zg2 : ''} 黄${p.zy}`;
+        ticker.prepend(li);
+      };
+      ticker.innerHTML = '';
+      verdict.classList.remove('ok');
+      if (instant) { showFinal(); return; }
+      // ① 現行設計
+      this.layout({ m1: old.m1, m2: old.m2, zr: old.zr, zb: old.zb, zg1: old.zg1, zg2: old.zg2, zy: old.zy,
+        centers: { R: ref.red, B: ref.blue, G: ref.green, Y: [0, 0] } }, svg);
+      this.spin(svg, 260);
+      ratio.textContent = '9 : 1'; verdict.textContent = '現行：目標 15 : 1 に届かない';
+      bar.style.width = '0%'; tried.textContent = '0'; found.textContent = '0';
+      // ② 探索の早送り（成立解を次々に描く）
+      this.seq = setTimeout(() => {
+        cancelAnimationFrame(this.raf);
+        verdict.textContent = '探索中…';
+        const total = S ? S.total : 0;
+        const t0 = performance.now(), dur = 2600;
+        let lastDraw = 0;
+        const f = (t) => {
+          const p = Math.min(1, (t - t0) / dur);
+          const e = 1 - Math.pow(1 - p, 2);
+          const R = S ? S.results : [];
+          const nf = Math.round(R.length * e);
+          tried.textContent = Math.round(total * e).toLocaleString();
+          found.textContent = nf.toLocaleString();
+          bar.style.width = (e * 100).toFixed(1) + '%';
+          if (t - lastDraw > 140 && R.length) {
+            lastDraw = t;
+            const r = R[Math.floor(Math.random() * R.length)];
+            this.layout(r, svg);
+            const li = document.createElement('li');
+            li.className = 'ok';
+            li.textContent = `✓ m${r.m1}  赤${r.zr} 青${r.zb} 緑${r.zg1}${r.layered ? '/' + r.zg2 : ''} 黄${r.zy}  比 ${r.ratio.toFixed(2)}`;
+            ticker.prepend(li);
+            while (ticker.children.length > 14) ticker.lastChild.remove();
+          }
+          if (p < 1) this.cnt = requestAnimationFrame(f);
+          else showFinal();
+        };
+        this.cnt = requestAnimationFrame(f);
+      }, 1600);
+    },
+    stop() { clearTimeout(this.seq); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.cnt); },
+  };
+  if (!(window.ArteDeck && window.ArteDeck.IS_PREVIEW)) gear.precompute();
+
+  H.mech = {
+    step({ el, step, instant }) {
+      if (step.detour === 'crank') crank.start(el.querySelector('.crank')); else crank.stop();
+      if (step.detour === 'gear') gear.play(el, instant); else gear.stop();
+    },
+    leave() { crank.stop(); gear.stop(); },
+  };
+})();

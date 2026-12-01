@@ -1,0 +1,260 @@
+/* ==========================================================================
+   第2回メーカーズコロシアム：スライドごとの見た目
+   ========================================================================== */
+
+/* ---- 共通 ---- */
+.sh { position: absolute; left: 80px; top: 56px; z-index: 6; }
+.sh-en { display: block; font-size: 40px; color: var(--orange); line-height: 1; }
+.sh-ja { margin: 6px 0 0; font: 64px/1.15 var(--f-title); color: var(--ink); }
+.sh.on-dark .sh-ja { color: var(--white); text-shadow: 4px 4px 0 var(--ink); }
+.sh.on-dark .sh-en { text-shadow: 3px 3px 0 var(--ink); }
+.frame-ink { position: absolute; border: var(--line) solid var(--ink); box-shadow: var(--shadow); background: var(--stage); }
+.frame-ink > .media, .frame-ink > .cam { position: absolute; inset: 0; }
+.cap {
+  position: absolute; left: -6px; bottom: -26px; z-index: 3;
+  font: 30px var(--f-title); background: var(--white); border: 3px solid var(--ink); padding: 2px 16px;
+}
+.media.full { position: absolute; inset: 0; }
+.slide .logo { width: 84px; height: 84px; object-fit: contain; }
+
+/* ---- 0. タイトル ---- */
+.s-title .event { position: absolute; left: 96px; top: 84px; font-size: 34px; }
+.s-title .title { position: absolute; left: 92px; top: 200px; margin: 0; font-family: var(--f-title); font-weight: 400; line-height: 1.04; }
+.s-title .t-small { display: block; font-size: 64px; margin-bottom: 14px; }
+.s-title .t-line { display: block; font-size: 150px; letter-spacing: -.01em; }
+.s-title .t-line em { font-style: normal; color: var(--orange); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.s-title .t-rail { position: absolute; left: 92px; top: 838px; width: 1030px; height: 22px;
+  border-top: 6px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 46px) 0 0 / 100% 16px no-repeat; }
+.s-title .byline { position: absolute; left: 92px; top: 896px; display: flex; gap: 22px; align-items: center; }
+.s-title .byline .logo { width: 104px; height: 104px; }
+.s-title .team { font: 52px/1 var(--f-latin); letter-spacing: .05em; }
+.s-title .who { font-size: 32px; font-weight: 800; margin-top: 4px; }
+.s-title .t-art { position: absolute; right: 40px; top: 120px; width: 760px; height: 760px; }
+.s-title .pow { font: 120px var(--f-latin); fill: var(--mustard); stroke: var(--ink); stroke-width: 6px; paint-order: stroke; }
+.s-title .qr-card { position: absolute; right: 96px; bottom: 80px; display: grid; justify-items: center; gap: 6px; padding: 18px 18px 10px;
+  background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); transform: rotate(3deg); text-decoration: none; color: var(--ink); }
+.s-title .qr-card img { width: 190px; height: 190px; }
+.s-title .qr-card span { font-weight: 800; font-size: 24px; }
+.s-title .date { position: absolute; right: 360px; bottom: 96px; font-size: 56px; color: var(--ink); }
+
+/* ---- 1. つかみ ---- */
+.s-hook { background: var(--stage); }
+.s-hook .lower { position: absolute; left: 80px; bottom: 90px; z-index: 2; }
+.s-hook .lower .sticker { font-size: 34px; }
+.s-hook .lower-title { margin-top: 18px; font: 56px var(--f-title); color: var(--white); text-shadow: 4px 4px 0 var(--ink); }
+
+/* ---- 2. ルール＋機体の動き ---- */
+.s-moves .rule { position: absolute; right: 80px; top: 74px; display: grid; gap: 10px; text-align: right; font-size: 28px; font-weight: 700; }
+.s-moves .rule span { background: var(--white); border: 3px solid var(--ink); padding: 4px 16px; justify-self: end; }
+.s-moves .rule b { color: var(--orange); }
+.s-moves .robot-view { left: 80px; top: 250px; width: 1000px; height: 562px; }
+.s-moves .ctrl-view { left: 1140px; top: 250px; width: 700px; height: 562px; }
+.s-moves .live { position: absolute; left: 18px; top: 14px; z-index: 2; color: var(--white); background: var(--orange); padding: 2px 12px; font-size: 30px; border: 3px solid var(--ink); }
+.s-moves .abilities { position: absolute; left: 80px; right: 80px; top: 872px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.s-moves .ab { display: flex; align-items: center; gap: 16px; height: 120px; padding: 0 22px; background: var(--white); border: 4px solid var(--ink); color: var(--ink-25); transition: background .25s, color .25s, transform .25s, box-shadow .25s; }
+.s-moves .ab svg { width: 96px; height: 64px; flex: none; }
+.s-moves .ab b { font: 34px var(--f-title); }
+.s-moves .ab b { color: var(--ink-60); }
+.s-moves[data-step="1"] .ab[data-ab="1"], .s-moves[data-step="2"] .ab[data-ab="2"], .s-moves[data-step="3"] .ab[data-ab="3"], .s-moves[data-step="4"] .ab[data-ab="4"] {
+  background: var(--orange); color: var(--ink); transform: translate(-4px, -6px) rotate(-1.5deg); box-shadow: var(--shadow);
+}
+.s-moves[data-step="1"] .ab[data-ab="1"] b, .s-moves[data-step="2"] .ab[data-ab="2"] b, .s-moves[data-step="3"] .ab[data-ab="3"] b, .s-moves[data-step="4"] .ab[data-ab="4"] b { color: var(--white); text-shadow: 3px 3px 0 var(--ink); }
+.s-moves[data-step="2"] .ab[data-ab="1"], .s-moves[data-step="3"] .ab[data-ab="1"], .s-moves[data-step="3"] .ab[data-ab="2"],
+.s-moves[data-step="4"] .ab[data-ab="1"], .s-moves[data-step="4"] .ab[data-ab="2"], .s-moves[data-step="4"] .ab[data-ab="3"] { color: var(--ink); }
+.s-moves[data-step="2"] .ab[data-ab="1"] b, .s-moves[data-step="3"] .ab[data-ab="1"] b, .s-moves[data-step="3"] .ab[data-ab="2"] b,
+.s-moves[data-step="4"] .ab[data-ab="1"] b, .s-moves[data-step="4"] .ab[data-ab="2"] b, .s-moves[data-step="4"] .ab[data-ab="3"] b { color: var(--ink); }
+
+/* ---- 3. 実績 ---- */
+.s-results .photos { position: absolute; left: 80px; right: 80px; top: 230px; height: 520px; }
+.s-results .ph { position: absolute; top: 0; width: 560px; height: 420px; margin: 0; border: 4px solid var(--ink); box-shadow: var(--shadow); overflow: visible; }
+.s-results .ph img { width: 100%; height: 100%; object-fit: cover; }
+.s-results .ph1 { left: 0; transform: rotate(-3deg); }
+.s-results .ph2 { left: 590px; top: 40px; transform: rotate(2deg); }
+.s-results .ph3 { left: 1180px; top: 6px; transform: rotate(-1.5deg); }
+.s-results .ph figcaption { position: absolute; left: -14px; top: -22px; display: grid; gap: 0; background: var(--mustard); border: 3px solid var(--ink); padding: 6px 16px 4px; transform: rotate(-4deg); box-shadow: var(--shadow-sm); }
+.s-results .ph figcaption b { font: 34px/1.1 var(--f-title); }
+.s-results .ph figcaption span { font-size: 18px; font-weight: 700; }
+.s-results .totals { position: absolute; left: 80px; right: 80px; bottom: 80px; display: flex; gap: 40px; align-items: flex-end; }
+.s-results .tot { display: grid; background: var(--white); border: 4px solid var(--ink); padding: 10px 30px 4px; box-shadow: var(--shadow-sm); }
+.s-results .tot small { font-weight: 800; font-size: 26px; }
+.s-results .tot b { font: 96px/1 var(--f-title); }
+.s-results .tot b span { font-size: 44px; margin-left: 6px; }
+.s-results .tot .approx { font-size: 44px; margin: 0 6px 0 0; }
+.s-results .tot.main { background: var(--orange); color: var(--white); }
+.s-results .tot.main b { font-size: 150px; text-shadow: 6px 6px 0 var(--ink); }
+.s-results .tot.main small { color: var(--white); }
+/* 人数バッジ（写真の右下） */
+.s-results .ph .count { position: absolute; right: -16px; bottom: -24px; background: var(--white); border: 3px solid var(--ink); padding: 0 16px; font: 52px/1.2 var(--f-title); box-shadow: var(--shadow-sm); }
+.s-results .ph .count small { font-size: 26px; margin-left: 4px; }
+/* 登場アニメーション */
+.s-results.play .ph { animation: drop .6s cubic-bezier(.2, .9, .3, 1.3) both; }
+.s-results.play .ph2 { animation-delay: .25s; }
+.s-results.play .ph3 { animation-delay: .5s; }
+.s-results.play .tot { animation: drop .5s cubic-bezier(.2, .9, .3, 1.3) 1s both; }
+.s-results.play .tot + .tot { animation-delay: 1.2s; }
+@keyframes drop { from { opacity: 0; translate: 0 -60px; scale: 1.08; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* ---- 4. 設計の軸 ---- */
+.s-concept .prev-work { left: 80px; top: 250px; width: 960px; height: 540px; }
+.s-concept .prev-tag { position: absolute; left: -14px; top: -30px; z-index: 3; font-size: 30px; }
+.s-concept .concepts { position: absolute; left: 1110px; right: 80px; top: 250px; display: grid; gap: 34px; }
+.s-concept .cc { display: flex; gap: 22px; align-items: center; background: var(--white); border: 4px solid var(--ink); padding: 22px 26px; box-shadow: var(--shadow); }
+.s-concept .cc:nth-child(2) { transform: rotate(1deg); }
+.s-concept .cc.rise:not(.shown) { transform: translateY(40px); }
+.s-concept .cc svg { width: 130px; height: 130px; flex: none; }
+.s-concept .cc small { display: block; font-size: 24px; font-weight: 700; color: var(--ink-60); }
+.s-concept .cc b { display: block; font: 46px/1.25 var(--f-title); }
+.s-concept .to-now { position: absolute; left: 80px; right: 80px; top: 860px; font-size: 42px; font-weight: 800; }
+.s-concept .to-now b { font-family: var(--f-title); font-weight: 400; color: var(--orange); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; font-size: 54px; }
+.s-concept .to-now .arrow { display: inline-block; width: 72px; height: 72px; line-height: 64px; text-align: center; border-radius: 50%; background: var(--ink); color: var(--paper); margin-right: 14px; }
+
+/* ---- 5〜8. 3D空間のスライド（背景の .scene3d を共有）と「寄り道」 ---- */
+.scene-slide { background: transparent; }
+.scene-slide .real-view { position: absolute; inset: 0; z-index: 3; transition: opacity .8s ease 1.4s; }
+.scene-slide .real-view.instant, .slide.instant .real-view { transition: none; }
+.real-tag { position: absolute; right: 80px; top: 70px; font-size: 40px; }
+
+.detour {
+  position: absolute; left: 860px; top: 70px; width: 980px; height: 900px; z-index: 4;
+  background: var(--white); border: 5px solid var(--ink); box-shadow: 14px 14px 0 var(--ink);
+  padding: 40px 46px 34px; display: flex; flex-direction: column;
+  opacity: 0; transform: translate(160px, 30px) rotate(3deg); pointer-events: none;
+  transition: opacity .35s ease, transform .55s cubic-bezier(.2, .9, .25, 1.1);
+}
+.slide:not([data-detour=""]) .detour { transition-delay: .5s; }
+.detour h3 { margin: 18px 0 18px; font: 64px/1.1 var(--f-title); }
+.detour h3 em { font-style: normal; color: var(--orange); }
+.dt-tag { position: absolute; left: -22px; top: -30px; background: var(--mustard); border: 4px solid var(--ink); padding: 4px 18px; font-weight: 800; font-size: 26px; transform: rotate(-3deg); box-shadow: var(--shadow-sm); }
+.dt-tag .latin { font-size: 32px; color: var(--orange); margin-right: 6px; -webkit-text-stroke: 1px var(--ink); }
+.dt-body { flex: 1; position: relative; min-height: 0; border: 3px solid var(--ink); background: var(--paper); }
+.dt-body.media { background: var(--paper); }
+.dt-note { margin: 18px 0 0; font-size: 26px; font-weight: 700; }
+.slide[data-detour="crank"] .detour[data-for="crank"],
+.slide[data-detour="gear"] .detour[data-for="gear"],
+.slide[data-detour="sch"] .detour[data-for="sch"],
+.slide[data-detour="board"] .detour[data-for="board"] { opacity: 1; transform: none; pointer-events: auto; }
+.slide[data-detour="board"] .detour[data-for="sch"] { transform: translate(-120px, 20px) rotate(-3deg); }
+.scene-slide:not([data-detour=""]) .sh { opacity: 0; }
+.scene-slide .sh { transition: opacity .3s; }
+/* 寄り道中、3D側で注目している部品に付ける札 */
+.focus-tag { position: absolute; left: 90px; bottom: 110px; z-index: 5; font-size: 40px; opacity: 0; transition: opacity .3s ease .9s; }
+.slide[data-detour="crank"] .focus-tag[data-for="crank"], .slide[data-detour="gear"] .focus-tag[data-for="gear"],
+.slide[data-detour="sch"] .focus-tag[data-for="circuit"], .slide[data-detour="board"] .focus-tag[data-for="circuit"] { opacity: 1; }
+
+/* 倍速クランク */
+.crank-wrap { display: grid; place-items: center; }
+.crank { width: 100%; height: 100%; }
+.crank .lbl { font: 700 22px var(--f-body); fill: var(--ink); }
+
+/* 歯車の最適化 */
+.gear-wrap { display: grid; grid-template-columns: 480px 1fr; background: var(--paper); }
+.gears { width: 480px; height: 100%; border-right: 3px solid var(--ink); background: var(--white); }
+.gears .gear { stroke-width: .7; stroke-linejoin: round; }
+.gears .part { fill: #9ED9F0; fill-opacity: .55; stroke: var(--ink); stroke-width: .5; }
+.gears .flash { opacity: .9; }
+.gear-side { padding: 22px 26px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.g-ratio small, .g-meter small { display: block; font-weight: 800; font-size: 20px; color: var(--ink-60); }
+.g-ratio b { display: block; font: 96px/1.05 var(--f-latin); letter-spacing: .04em; }
+.g-verdict { display: inline-block; font-weight: 800; font-size: 22px; padding: 2px 12px; border: 3px solid var(--ink); background: var(--tint); }
+.g-verdict.ok { background: var(--orange); color: var(--white); }
+.g-meter .bar { height: 22px; border: 3px solid var(--ink); background: var(--white); margin: 8px 0; }
+.g-meter .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--orange) 0 10px, var(--mustard) 10px 20px); }
+.g-count { font-size: 22px; font-weight: 700; }
+.g-count b { font: 32px var(--f-latin); color: var(--orange); margin: 0 2px; }
+.g-ticker { list-style: none; margin: 0; padding: 0; font: 17px/1.55 ui-monospace, Consolas, monospace; color: var(--ink); overflow: hidden; flex: 1; }
+.g-ticker li { white-space: nowrap; }
+.g-ticker li.ok { color: var(--orange); font-weight: 800; }
+.g-ticker li.pick { background: var(--ink); color: var(--mustard); }
+
+/* 回路 */
+.s-circuit .aside-chip { position: absolute; right: 100px; bottom: 110px; z-index: 5; font-size: 44px; }
+
+/* コントローラ */
+.s-controller .callout { position: absolute; right: 90px; top: 300px; z-index: 5; background: var(--white); border: 5px solid var(--ink); box-shadow: var(--shadow); padding: 20px 34px; font-size: 40px; font-weight: 800; }
+.s-controller .callout b { font: 64px var(--f-title); color: var(--orange); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.s-controller .callout small { display: block; font-size: 26px; color: var(--ink-60); }
+.s-controller .callout.c2 { top: 560px; right: 160px; padding: 8px 26px; font-size: 40px; box-shadow: var(--shadow-sm); }
+
+/* LEDディスプレイ */
+.s-display .hud { position: absolute; left: 80px; bottom: 120px; margin: 0; padding: 0; list-style: none; display: flex; gap: 20px; z-index: 5; }
+.s-display .hud li { background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow-sm); padding: 8px 22px; font-size: 30px; font-weight: 800; display: flex; gap: 12px; align-items: baseline; }
+.s-display .hud .latin { font-size: 40px; color: var(--orange); }
+.s-display .lowammo { position: absolute; right: 80px; top: 280px; z-index: 5; display: flex; gap: 20px; align-items: center; background: var(--mustard); border: 5px solid var(--ink); box-shadow: var(--shadow); padding: 22px 30px; max-width: 760px; }
+.s-display .lowammo svg { width: 150px; flex: none; }
+.s-display .lowammo b { font: 46px/1.25 var(--f-title); }
+.s-display .lowammo small { display: block; margin-top: 8px; font-size: 24px; font-weight: 700; }
+.wave { animation: wave 1s ease-in-out infinite; transform-origin: 50px 40px; }
+@keyframes wave { 50% { opacity: .35; transform: scale(.92); } }
+
+/* ---- 9. 現場 ---- */
+.s-field { background: var(--paper); }
+.s-field .faint { opacity: .22; filter: grayscale(.3); }
+.s-field .lessons { position: absolute; left: 80px; right: 80px; top: 260px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; }
+.s-field .ls { position: relative; background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); padding: 30px 34px 30px 130px; min-height: 260px; display: flex; flex-direction: column; justify-content: center; }
+.s-field .ls:nth-child(2n) { transform: rotate(1deg); }
+.s-field .ls:nth-child(3) { transform: rotate(-1deg); }
+.s-field .ls.pop:not(.shown) { transform: scale(.6) rotate(-6deg); }
+.s-field .ls .n { position: absolute; left: 28px; top: 50%; translate: 0 -50%; width: 78px; height: 78px; display: grid; place-items: center; border-radius: 50%; background: var(--orange); color: var(--white); font-size: 52px; border: 4px solid var(--ink); }
+.s-field .ls b { font: 44px/1.3 var(--f-title); }
+.s-field .ls small { margin-top: 10px; font-size: 26px; font-weight: 700; color: var(--ink-60); }
+
+/* ---- 10. これから ---- */
+.s-next .next-event { position: absolute; left: 80px; top: 260px; width: 920px; background: var(--white); border: 5px solid var(--ink); box-shadow: var(--shadow); padding: 70px 50px 44px; transform: rotate(-1.5deg); }
+.s-next .next-event .sticker { position: absolute; left: -16px; top: -30px; font-size: 34px; }
+.s-next .next-event b { display: block; font: 76px/1.2 var(--f-title); }
+.s-next .next-event .when { display: block; margin-top: 18px; font-size: 76px; color: var(--orange); -webkit-text-stroke: 2px var(--ink); }
+.s-next .improve { position: absolute; left: 1080px; right: 80px; top: 260px; }
+.s-next .improve h3 { margin: 0 0 18px; font: 48px var(--f-title); }
+.s-next .improve ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.s-next .improve li { position: relative; padding: 16px 20px 16px 84px; background: var(--white); border: 4px solid var(--ink); }
+.s-next .improve li::before { content: ""; position: absolute; left: 22px; top: 22px; width: 38px; height: 38px; border: 4px solid var(--ink); background: var(--paper); }
+.s-next .improve li b { display: block; font-size: 38px; font-weight: 800; }
+.s-next .improve li small { display: block; font-size: 26px; color: var(--ink-60); font-weight: 700; }
+.s-next .links { position: absolute; left: 1080px; bottom: 110px; display: flex; gap: 24px; align-items: center; font-size: 24px; line-height: 1.6; }
+.s-next .links .qr { width: 160px; height: 160px; padding: 10px; background: var(--white); border: 4px solid var(--ink); }
+.s-next .links b { display: inline-block; min-width: 6.5em; }
+
+/* ---- 質疑用 ---- */
+.back-qa { position: absolute; right: 60px; top: 60px; z-index: 8; font-size: 20px; }
+.s-pv { background: var(--stage); }
+.s-app .app-body { position: absolute; left: 80px; right: 80px; top: 230px; bottom: 90px; border: 4px solid var(--ink); }
+.s-cost .cost { position: absolute; left: 80px; right: 80px; top: 240px; border-collapse: collapse; font-size: 34px; background: var(--white); box-shadow: var(--shadow); }
+.s-cost th, .s-cost td { border: 4px solid var(--ink); padding: 16px 26px; text-align: left; }
+.s-cost th { background: var(--ink); color: var(--paper); font-weight: 800; }
+.s-cost .num { text-align: right; width: 320px; font-family: var(--f-title); }
+.s-cost tfoot td { background: var(--mustard); font-weight: 800; }
+.s-cost .tbd { color: var(--ink-25); }
+.s-target .tg-pair { position: absolute; left: 80px; right: 80px; top: 230px; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+.s-target .tg { margin: 0; background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); padding: 26px; }
+.s-target .tg figcaption { font-size: 30px; font-weight: 800; line-height: 1.4; min-height: 2.8em; }
+.s-target .tg figcaption .sticker { font-size: 28px; margin-right: 12px; }
+.s-target .tg .sticker.ok { background: var(--orange); color: var(--white); }
+.s-target .tg svg { width: 100%; height: auto; }
+.svg-note { font: 800 26px var(--f-body); fill: var(--ink); }
+
+/* ---- 質疑応答 ---- */
+.s-qa .qa-lead { position: absolute; left: 520px; top: 104px; margin: 0; font: 40px var(--f-title); color: var(--ink-60); }
+.s-qa .qa-grid { position: absolute; left: 80px; right: 420px; top: 250px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.s-qa .qa-grid button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 120px; padding: 0 20px; background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow-sm); font-size: 28px; font-weight: 800; line-height: 1.25; transition: transform .1s, background .15s; }
+.s-qa .qa-grid button:hover { background: var(--mustard); transform: translate(-2px, -3px); }
+.s-qa .qa-grid button b { flex: none; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 36px; font-weight: 400; }
+.s-qa .qa-grid button.app { border-style: dashed; background: var(--tint); }
+.s-qa .qa-grid button.app b { background: var(--orange); }
+.s-qa .qa-qr { position: absolute; right: 80px; top: 250px; width: 300px; display: grid; justify-items: center; gap: 8px; padding: 22px; background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); transform: rotate(2deg); font-weight: 800; font-size: 26px; }
+.s-qa .qa-qr img { width: 250px; height: 250px; }
+.s-qa .qa-team { position: absolute; right: 80px; bottom: 80px; display: flex; gap: 14px; align-items: center; font-size: 30px; font-weight: 800; }
+
+/* ---- 調整 ---- */
+.s-title .team { font-family: var(--f-title); font-size: 48px; letter-spacing: .02em; }
+.s-qa .qa-grid button { font-size: 25px; }
+.s-qa .qa-grid button, .s-field .ls b, .s-next .next-event b, .detour h3 { text-wrap: balance; }
+.s-controller .callout.c2 { background: var(--mustard); font-weight: 400; }
+.sticker { font-weight: 400; }
+
+/* ---- 修正：英字見出しなし・枠2を広く・枠4は映像を大きく、カードを上に重ねる ---- */
+.sh { top: 60px; }
+.s-moves .robot-view { left: 80px; top: 230px; width: 1140px; height: 641px; }
+.s-moves .ctrl-view  { left: 1270px; top: 230px; width: 570px; height: 641px; }
+.s-concept .prev-work { left: 80px; top: 220px; width: 1760px; height: 790px; }
+.s-concept .concepts { left: auto; right: 130px; top: 330px; width: 780px; z-index: 4; }
