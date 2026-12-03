@@ -51,7 +51,7 @@ window.DECK = {
       steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],
       notes: '3つのイベントで、およそ400人が来場し、200人以上の方に体験いただきました。' },
 
-    { id: 'concept', no: 4, title: '設計の軸', at: 50, dur: 35,
+    { id: 'concept', no: 4, title: '設計の軸', at: 38, dur: 15,
       steps: [
         { id: 'rhythm',  label: '前回のリズムゲームの映像' },
         { id: 'touch',   label: 'コンセプト① 現物に触れる体験' },
@@ -91,7 +91,7 @@ window.DECK = {
       ],
       notes: '機械面のこだわりは、なんといっても、弾倉の内側の小さいスペースにぎっちり詰まった機構です。<br>このスペースに収めるために、弾倉からの弾供給から、送り出しまでを1つのモータで行っています。<br>その機構を紹介します。<ul><li>倍速クランク</li><li>ここにギヤを組付け、弾倉をはめます。</li><li>1モータで送りと装填までやる機構</li></ul>' },
 
-    { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 105, dur: 15, scene: true,
+    { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 93, dur: 15, scene: true,
       steps: [
         { id: 'zoom',    label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
         { id: 'ai',      label: '吹き出し：左に AIで作った回路図、右に人力で配線した基板', detour: 'ai' },
@@ -99,14 +99,14 @@ window.DECK = {
       ],
       notes: '回路は回路図のみ生成AIで設計しました。<br>設計した9月当時は「既存のやり方にとらわれないアプローチ」だったはずなんですが、今は皆何なら配線までAIでやってますよね。<br>また、AIに書き込みとロジックアナライザを操作させ、デバッグまで自動化しました。' },
 
-    { id: 'controller', no: 7, title: 'コントローラ', at: 120, dur: 10, scene: true,
+    { id: 'controller', no: 7, title: 'コントローラ', at: 108, dur: 10, scene: true,
       steps: [
         { id: 'move',    label: 'ロボットの後ろのコントローラへ移動', shot: 'controller', focus: 'controller', build: 99 },
         { id: 'dof2',    label: '「操作は2自由度」を表示' },
       ],
       notes: '子どもでも扱えるよう操作の自由度を2自由度に絞った<br>発射ボタンは、青のボタンと、操縦桿のトリガーを選べる<br>（戦闘機風の操縦桿かっこいいでしょ）' },
 
-    { id: 'display', no: 8, title: '体験設計：LEDディスプレイ', at: 130, dur: 20, scene: true,
+    { id: 'display', no: 8, title: '体験設計：LEDディスプレイ', at: 118, dur: 20, scene: true,
       steps: [
         { id: 'move',    label: 'LEDディスプレイへ移動', shot: 'display', focus: 'display', build: 99 },
         { id: 'hud',     label: '残り時間・HP・残弾' },
@@ -114,21 +114,19 @@ window.DECK = {
       ],
       notes: '残弾が少ないと低音で知らせる機能は、現場で気づかないうちに打ち切ってしまう子がいたために追加した機能です。' },
 
-    { id: 'field', no: 9, title: '現場・感想', at: 150, dur: 20,
+    { id: 'field', no: 9, title: '現場・感想', at: 138, dur: 20,
       steps: [
         { id: 'stall',   label: '① 工大祭1日目は動かず' },
-        { id: 'mc',      label: '② 実況が大事' },
-        { id: 'flow',    label: '③ 動線' },
-        { id: 'stick',   label: '④ 操縦桿を縦に動かす人' },
+        { id: 'stick',   label: '② 操縦桿を縦に動かす人' },
       ],
-      notes: '<ul><li>工大祭1日目は動かず</li><li>実況が大事</li><li>並んでいる人で展示を隠さないように動線を組もう</li><li>実は仰角を付ける予定で今回ついていなかったので、操縦桿を縦に動かしてしまう人がいた</li></ul>' },
+      notes: '<ul><li>工大祭1日目は動かず</li><li>実は仰角を付ける予定で今回ついていなかったので、操縦桿を縦に動かしてしまう人がいた</li></ul>' },
 
-    { id: 'next', no: 10, title: 'これから', at: 170, dur: 10,
+    { id: 'next', no: 10, title: 'これから', at: 158, dur: 10,
       steps: [
         { id: 'event',   label: '1月 青少年のための科学の祭典 東三河大会' },
         { id: 'improve', label: '次の改良' },
       ],
-      notes: '<p class="aside">（原稿未記入）要点：1月に青少年のための科学の祭典 東三河大会に出展予定／仰角を変化できるようにする／命中精度（再現性）向上</p>' },
+      notes: '今後、1月のイベント出展に向けて<ul><li>仰角を操作可能にする</li><li>命中精度を向上させる</li></ul>ことを目指して改良しています。' },
 
     // ---- 質疑用（通常の送りでは飛ばす） ----
     { id: 'a1-pv', no: 'A1', title: '30秒PV', hidden: true, steps: [{ id: 'pv',      label: 'PVを再生' }],
