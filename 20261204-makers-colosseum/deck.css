@@ -229,6 +229,7 @@
 .back-qa { position: absolute; right: 60px; top: 60px; z-index: 8; font-size: 20px; }
 .s-pv { background: var(--stage); }
 .s-app .app-body { position: absolute; left: 80px; right: 80px; top: 230px; bottom: 90px; border: 4px solid var(--ink); }
+.s-app[data-id="a2-system"] .app-body { background: #F0F8FF; }  /* 構成図（SVG）の背景色に合わせて黒い帯を出さない */
 .s-cost .cost { position: absolute; left: 80px; right: 80px; top: 240px; border-collapse: collapse; font-size: 34px; background: var(--white); box-shadow: var(--shadow); }
 .s-cost th, .s-cost td { border: 4px solid var(--ink); padding: 16px 26px; text-align: left; }
 .s-cost th { background: var(--ink); color: var(--paper); font-weight: 800; }

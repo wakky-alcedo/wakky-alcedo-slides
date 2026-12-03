@@ -131,7 +131,7 @@ window.DECK = {
     // ---- 質疑用（通常の送りでは飛ばす） ----
     { id: 'a1-pv', no: 'A1', title: '30秒PV', hidden: true, steps: [{ id: 'pv',      label: 'PVを再生' }],
       notes: '<p class="aside">質疑の時間には流さない。手元用。</p>' },
-    { id: 'a2-system', no: 'A2', title: 'システム構成', hidden: true, steps: [{ id: 'diagram', label: 'システム構成図' }] },
+    { id: 'a2-system', no: 'A2', title: 'システム構成', hidden: true, steps: [{ id: 'overview', label: '全体のシステム構成図' }, { id: 'robot', label: 'ロボットの中のシステム構成図' }] },
     { id: 'a3-cost', no: 'A3', title: '制作費', hidden: true, steps: [{ id: 'cost',    label: '制作費の内訳' }] },
     { id: 'a4-target', no: 'A4', title: '的が反応しない問題', hidden: true,
       steps: [{ id: 'cause',   label: '原因' }, { id: 'fix',     label: '対策' }] },
