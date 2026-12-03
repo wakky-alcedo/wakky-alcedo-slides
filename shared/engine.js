@@ -67,6 +67,8 @@
       this.subs.forEach((f) => f());
     },
     on(f) { this.subs.push(f); },
+    lineSubs: [],
+    onLine(f) { this.lineSubs.push(f); },   // ESP32 から届いた 1 行ごとに呼ぶ
     async connect(pick, baud) {
       if (!this.supported) throw new Error('このブラウザは Web Serial に対応していません（Chrome / Edge を使ってください）');
       let port = null;
@@ -95,7 +97,7 @@
           while ((i = buf.indexOf('\n')) >= 0) {
             const line = buf.slice(0, i).replace(/\r$/, '');
             buf = buf.slice(i + 1);
-            if (line && line !== 'PONG') this.emit(line, 'rx');
+            if (line && line !== 'PONG') { this.emit(line, 'rx'); this.lineSubs.forEach((f) => f(line)); }
           }
         }
       } catch (e) { /* 切断時 */ }
@@ -268,6 +270,13 @@
       this.buildOverview();
       this.bindChannel();
       Settings.mount(this);
+      // 撃っている最中に送った SHOOT は BUSY で捨てられる → 番号を戻して、次の R で同じ照準点をもう一度送る
+      Serial.onLine((line) => {
+        const m = /^BUSY SHOOT (\d+)/.exec(line);
+        if (!m || this.aimK !== +m[1]) return;
+        const n = Math.min(8, Math.max(1, this.store.get().aimN | 0));
+        this.aimK = ((this.aimK - 2 + n) % n) + 1;
+      });
       if (this.store.get().demo) Camera.start().catch(() => {});
       if (Serial.supported) Serial.connect(false, this.store.get().baud).catch(() => {}); // 許可済みのポートがあれば自動接続
       return this;
@@ -390,7 +399,7 @@
       if (!IS_PREVIEW && this.store.get().demo && step.serial) {
         let line = step.serial;
         if (line.includes('{k}')) {
-          const n = Math.max(1, this.store.get().aimN | 0);
+          const n = Math.min(8, Math.max(1, this.store.get().aimN | 0));
           this.aimK = replay && this.aimStep === step ? (this.aimK % n) + 1 : 1;
           this.aimStep = step;
           line = line.replace('{k}', this.aimK);
@@ -599,7 +608,7 @@
             ${['STOP', 'ROLLER STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
           </div>
           <div class="row">
-            <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="20" value="1" style="width:4em"> に</label>
+            <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="8" value="1" style="width:4em"> に</label>
             <button type="button" class="btn" data-a="pt-save">保存</button>
             <span class="hint">（POINT SAVE n。コントローラで狙いを合わせ、ポテンショを 0.67 以上にしてから押す）</span>
           </div>
@@ -609,7 +618,7 @@
           </div>
           </div>
           <div class="row" style="margin-top:10px">
-            <label>照準点の数 <input type="number" name="aimN" min="1" max="20" style="width:4em"></label>
+            <label>照準点の数 <input type="number" name="aimN" min="1" max="8" style="width:4em"></label>
             <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
           </div>
           <pre class="ser-log"></pre>
@@ -664,7 +673,7 @@
       f('baud').onchange = () => st.set({ baud: +f('baud').value });
       f('ptK').onkeydown = (e) => e.stopPropagation();
       f('serLine').onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); dlg.querySelector('[data-a="ser-send"]').click(); } };
-      f('aimN').onchange = () => st.set({ aimN: Math.max(1, +f('aimN').value | 0) });
+      f('aimN').onchange = () => st.set({ aimN: Math.min(8, Math.max(1, +f('aimN').value | 0)) });
       ['zoom', 'x', 'y'].forEach((n) => (f(n).oninput = () => camStore.set({ [n]: +f(n).value })));
       f('rotate').onchange = () => camStore.set({ rotate: +f('rotate').value });
       f('mirror').onchange = () => camStore.set({ mirror: f('mirror').checked });
@@ -685,7 +694,7 @@
           if (a.dataset.a === 'cam-reset') camStore.set({ zoom: 1, x: 0, y: 0, rotate: 0, mirror: false });
           if (a.dataset.a === 'ser-connect') await Serial.connect(true, st.get().baud);
           if (a.dataset.a === 'ser-close') await Serial.disconnect();
-          if (a.dataset.a === 'pt-save') { const k = Math.max(1, +f('ptK').value | 0); this.send('POINT SAVE ' + k); }
+          if (a.dataset.a === 'pt-save') { const k = Math.min(8, Math.max(1, +f('ptK').value | 0)); this.send('POINT SAVE ' + k); }
           if (a.dataset.a === 'ser-send') { const v = f('serLine').value.trim(); if (v) { this.send(v); f('serLine').value = ''; } }
         } catch (err) { this.logLine('エラー: ' + err.message); }
       });

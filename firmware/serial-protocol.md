@@ -18,20 +18,29 @@
 | `DEMO RAIL [振幅mm]` | 横移動を正弦波で振る（既定 ±150 mm・周期 7 秒） | `ACK DEMO RAIL` |
 | `DEMO YAW [振幅°]` | 旋回を正弦波で振る（既定 ±20°・周期 2.5 秒） | `ACK DEMO YAW` |
 | `DEMO SPEED` | ローラーを 低→高→低 と変え続ける | `ACK DEMO SPEED` |
-| `DEMO FIRE` | 照準点を順に回り、各点で 1 発 | `ACK DEMO FIRE` |
+| `DEMO FIRE` | 照準点を順に回り、各点で 1 発 | `ACK DEMO FIRE`、1 発ごとに `DONE SHOOT <k>` |
 | `DEMO AIM` | 照準点を順に回るだけ | `ACK DEMO AIM` |
 | `AIM <k>` | 照準点 k に合わせる | `ACK AIM <k>` → `DONE AIM <k>` |
 | `SHOOT <k>` | 照準点 k に合わせて 1 発 | `ACK SHOOT <k>` → `DONE SHOOT <k>` |
-| `FIRE <n>` | 今の向きのまま n 発 | `ACK FIRE <n>` → `DONE FIRE <n>` |
+| `FIRE <n>` | 今の向きのまま n 発 | `ACK FIRE <n>` → 全部撃ち終わったら `DONE FIRE <n>` |
 | `POINT SAVE <k>` | 今の姿勢を照準点 k として覚える | `POINT <k> <rail> <yaw> <speed>`、`ACK POINT SAVE <k>` |
 | `POINT LIST` | 覚えている点の一覧 | `POINT <k> <rail> <yaw> <speed>` を 1 行ずつ、最後に `ACK POINT LIST` |
 | `POINT RESET` | 初期値の 4 か所に戻す | `ACK POINT RESET` |
+| `STAT` | 状態を返す | （デモ機の実装どおり） |
+
+- 照準点 k は **1〜8**。初期値は 4 か所。
 
 ### 数の単位
 
 - `rail`：mm　`yaw`：°
 - `speed`：ローラーの速さ。ポテンショと同じ 0〜1。
 - 撃てるのは `speed` が **0.67 以上**のとき。`POINT SAVE` のときはポテンショをそれ以上にしておく。
+
+### 撃っている最中に来たコマンド
+
+- 発射ボタンを押してから撃ち終わるまで（約 1.5 秒）に来たコマンドは `BUSY <コマンド>` を返して捨てる。今の 1 発は最後まで撃つ。
+- ただし `STOP`・`PING`・`HELLO`・`STAT`・`POINT LIST` は撃っている最中でも受け付ける（`STOP` は安全のため）。
+- 照準中（撃つ前）なら、次の `SHOOT` ですぐ切り替える。
 
 ### デモ機から勝手に送る行
 
@@ -42,6 +51,7 @@
 | `ERR SHOOT <k> ROLLER` | ローラーが撃てる速さにならなかった |
 | `ERR SHOOT <k> FEED` | 撃ち終わらなかった（弾詰まり・弾切れ） |
 | `ERR <コマンド>` | 分からないコマンド・範囲外の数 |
+| `BUSY <コマンド>` | 撃っている最中なので、そのコマンドを捨てた |
 
 ## スライド側の送り方
 
@@ -57,6 +67,8 @@
 | 設定画面 | テストボタン・「今の姿勢を照準点 n に保存」（`POINT SAVE n`）・自由入力 |
 
 - R（もう一度）を押すと、そのステップのコマンドをもう一度送る（デモのやり直し）。
+- `moves.fire` で撃っている最中に R を押して `BUSY SHOOT <k>` が返ったら、スライドは番号を 1 つ戻す。次の R で同じ k をもう一度送るので、照準点が飛ばない。
+- 「照準点の数」は 1〜8。
 - 振幅つきの `DEMO RAIL` / `DEMO YAW` はスライドからは送らない（既定値を使う）。必要なら `deck.js` の `serial` に書く。
 
 ## 安全
