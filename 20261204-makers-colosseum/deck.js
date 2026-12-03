@@ -1,7 +1,7 @@
 /* ==========================================================================
    第2回メーカーズコロシアム（2026-12-04）スライド定義
    - slides[].steps：進むボタンを押すごとの段階。label は発表者画面の「次に押すと…」に出る
-       id：ステップの名前。「スライドid.ステップid」（例 moves.rail）で呼ぶ。発表者画面の一覧と URL（#s=moves&k=rail）に出る
+       id：ステップの名前。「スライドid.ステップid」（例 moves.fire）で呼ぶ。発表者画面の一覧と URL（#s=moves&k=fire）に出る
            index.html の data-in / data-out / data-only / data-segs は番号の代わりにこの名前で書く
        serial：そのステップに入ったときと R（もう一度）で ESP32 へ送るコマンド（デモありのときだけ）。{k} は照準点の番号（R ごとに +1）
        detour：寄り道パネルの名前（index.html の .detour[data-for]）
@@ -38,15 +38,13 @@ window.DECK = {
       steps: [{ id: 'pv',      label: '子どもたちが対戦している映像（17秒）を再生' }],
       notes: '私が発表するのは、学園祭などで子どもたちに遊んでもらった、対戦ロボットシューティングゲームです。<br>このように、こどもたちがロボットを実際に操作し、相手ロボットの的を狙います。子供の頃に遊んで楽しかった輪ゴム銃やロボットからこれを発想しました。' },
 
-    { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 25,
+    { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 15,
       steps: [
-        { id: 'robot',   label: 'ロボット（カメラ）とコントローラを表示', serial: 'STOP' },
-        { id: 'rail',    label: '① レール移動', serial: 'DEMO RAIL' },
-        { id: 'yaw',     label: '② 砲塔の旋回', serial: 'DEMO YAW' },
-        { id: 'speed',   label: '③ 射出速度の調整', serial: 'DEMO SPEED' },
-        { id: 'fire',    label: '④ 発射', serial: 'SHOOT {k}' },
+        { id: 'move', label: '① 移動・旋回・射出速度：ロボットの動画とコントローラの動画。字幕が 移動 → 旋回 → 射出速度 と出る', serial: 'STOP' },
+        // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE、DONE SHOOT が設定の数だけ返ったら STOP
+        { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE（6 発で STOP）' },
       ],
-      notes: '的に当てると相手のHPが減り、制限時間内に多く削った方が勝ちです。<br>ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<p class="aside">押すたびにロボットがその動きを続ける（次を押すまで）。スライドを離れると STOP を送る。</p>' },
+      notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<br>そして、ご覧のように、次々と的を狙って発射します。<p class="aside">② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
 
     { id: 'results', no: 3, title: '実績', at: 40, dur: 10,
       steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],
@@ -222,6 +220,28 @@ window.DECK = {
 (function () {
   const H = window.DECK.hooks;
   const NS = 'http://www.w3.org/2000/svg';
+
+  // ---- 2. 機体の動き：② 発射。幕（.8 秒）が上がって 1 秒後に DEMO FIRE、DONE SHOOT が「撃つ数」だけ返ったら STOP ----
+  const fire = { timer: 0, on: false, done: 0, deck: null, hooked: false };
+  const fireOff = () => { clearTimeout(fire.timer); fire.on = false; };
+  H.moves = {
+    step({ deck, step, preview, replay }) {
+      fireOff();
+      if (preview || step.id !== 'fire' || !deck.store.get().demo) return;
+      fire.deck = deck;
+      if (!fire.hooked) {
+        fire.hooked = true;
+        deck.Serial.onLine((line) => {
+          if (!fire.on) return;
+          if (/^(STOPPED CONTROLLER|STOP timeout)/.test(line)) return fireOff();
+          if (/^DONE SHOOT\b/.test(line) && ++fire.done >= (deck.store.get().shots | 0 || 6)) { fireOff(); deck.sendSerial('STOP'); }
+        });
+      }
+      if (replay) deck.sendSerial('STOP');            // R：いったん止めてからやり直す
+      fire.timer = setTimeout(() => { fire.done = 0; fire.on = true; deck.sendSerial('DEMO FIRE'); }, 800 + 1000);
+    },
+    leave() { fireOff(); },
+  };
 
   // ---- 3. 実績：数字のカウントアップ ----
   H.results = {

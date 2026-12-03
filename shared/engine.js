@@ -227,7 +227,7 @@
 
     init(def) {
       this.def = def;
-      this.store = makeStore('arte-settings:' + def.id, Object.assign({ demo: true, talk: 180, qa: 180, baud: 115200, aimN: 4, timerView: 'both' }, def.defaults || {}));
+      this.store = makeStore('arte-settings:' + def.id, Object.assign({ demo: true, talk: 180, qa: 180, baud: 115200, shots: 6, timerView: 'both' }, def.defaults || {}));
       this.hooks = def.hooks || {};
       const sections = $$('.slide');
       this.slides = def.slides.map((s, idx) => {
@@ -274,7 +274,7 @@
       Serial.onLine((line) => {
         const m = /^BUSY SHOOT (\d+)/.exec(line);
         if (!m || this.aimK !== +m[1]) return;
-        const n = Math.min(8, Math.max(1, this.store.get().aimN | 0));
+        const n = Math.min(8, Math.max(1, this.store.get().shots | 0));
         this.aimK = ((this.aimK - 2 + n) % n) + 1;
       });
       if (this.store.get().demo) Camera.start().catch(() => {});
@@ -399,13 +399,12 @@
       if (!IS_PREVIEW && this.store.get().demo && step.serial) {
         let line = step.serial;
         if (line.includes('{k}')) {
-          const n = Math.min(8, Math.max(1, this.store.get().aimN | 0));
+          const n = Math.min(8, Math.max(1, this.store.get().shots | 0));
           this.aimK = replay && this.aimStep === step ? (this.aimK % n) + 1 : 1;
           this.aimStep = step;
           line = line.replace('{k}', this.aimK);
         }
-        Serial.send(line);
-        this.broadcast({ type: 'serial', line });
+        this.sendSerial(line);
       }
       // フック
       const hook = this.hooks[s.id];
@@ -572,6 +571,8 @@
       };
       Serial.on(() => this.broadcast({ type: 'serial-log', connected: Serial.connected, log: Serial.log.slice(-30) }));
     },
+    /** ESP32 へ 1 行送り、発表者画面にも知らせる（スライドのフックからも使う） */
+    sendSerial(line) { Serial.send(line); this.broadcast({ type: 'serial', line }); },
     broadcast(msg) {
       if (!this.ch) return;
       this.ch.postMessage(msg || { type: 'state', slide: this.i, step: this.k, overview: !!this.overviewOpen, serial: Serial.connected, t: Date.now() });
@@ -618,8 +619,8 @@
           </div>
           </div>
           <div class="row" style="margin-top:10px">
-            <label>照準点の数 <input type="number" name="aimN" min="1" max="8" style="width:4em"></label>
-            <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
+            <label>発射の場面で撃つ数 <input type="number" name="shots" min="1" max="8" style="width:4em"></label>
+            <span class="hint">枠2 ② で DEMO FIRE を送り、DONE SHOOT がこの数だけ返ったら STOP（ロボットに照準点をこの数だけ覚えさせておく）</span>
           </div>
           <pre class="ser-log"></pre>
           <p class="hint">はじめて使う PC では、ポートの選択はスライド画面側（この画面で接続を押す）で行う。一度許可すれば次回から自動で接続する。</p>
@@ -662,7 +663,7 @@
       // 値の反映
       const load = () => {
         const s = st.get(), c = camStore.get();
-        f('demo').checked = !!s.demo; f('talk').value = s.talk; f('qa').value = s.qa; f('baud').value = String(s.baud); f('aimN').value = s.aimN;
+        f('demo').checked = !!s.demo; f('talk').value = s.talk; f('qa').value = s.qa; f('baud').value = String(s.baud); f('shots').value = s.shots;
         f('zoom').value = c.zoom; f('x').value = c.x; f('y').value = c.y; f('rotate').value = String(c.rotate); f('mirror').checked = !!c.mirror;
       };
       load();
@@ -673,7 +674,7 @@
       f('baud').onchange = () => st.set({ baud: +f('baud').value });
       f('ptK').onkeydown = (e) => e.stopPropagation();
       f('serLine').onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); dlg.querySelector('[data-a="ser-send"]').click(); } };
-      f('aimN').onchange = () => st.set({ aimN: Math.min(8, Math.max(1, +f('aimN').value | 0)) });
+      f('shots').onchange = () => st.set({ shots: Math.min(8, Math.max(1, +f('shots').value | 0)) });
       ['zoom', 'x', 'y'].forEach((n) => (f(n).oninput = () => camStore.set({ [n]: +f(n).value })));
       f('rotate').onchange = () => camStore.set({ rotate: +f('rotate').value });
       f('mirror').onchange = () => camStore.set({ mirror: f('mirror').checked });

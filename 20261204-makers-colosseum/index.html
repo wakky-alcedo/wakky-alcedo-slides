@@ -37,23 +37,25 @@
 </section>
 
 <!-- ===================================================================
-     2. ルール＋機体の動き（0:15–0:40）
+     2. ルール＋機体の動き（0:15–0:30）
      =================================================================== -->
 <section class="slide bg-grid s-moves" data-id="moves">
+  <!-- 左：ロボット。① は動画、② で幕が上がって Webカメラ（デモなしは撃つ場面の動画）に -->
   <div class="robot-view frame-ink">
     <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
-    <div class="media only-nodemo"><video data-media="02-robot" data-segs="rail:0-end"></video></div>
+    <div class="media only-nodemo"><video data-media="02-robot-fire" data-segs="fire:0-end"></video></div>
+    <div class="media curtain" data-out="fire"><video data-media="02-robot" data-segs="move:0-end"></video></div>
     <span class="cap">ロボット</span>
   </div>
+  <!-- 右：コントローラの動画。字幕は操縦桿・ボタンの場所に（左から 移動・射出速度・発射・旋回。位置 --x/--y は動画が届いたら合わせる） -->
   <div class="ctrl-view frame-ink">
-    <div class="media"><video data-media="02-controller" data-segs="rail:0-6,yaw:6-12,speed:12-18,fire:18-end"></video></div>
+    <div class="media"><video data-media="02-controller" data-segs="move:0-18,fire:18-end"></video></div>
     <span class="cap">コントローラ</span>
+    <b class="ctl-tag pop" data-in="move" style="--x:16%;--y:64%;--d:.4s">移動</b>
+    <b class="ctl-tag pop" data-in="move" style="--x:86%;--y:64%;--d:4s">旋回</b>
+    <b class="ctl-tag pop" data-in="move" style="--x:38%;--y:80%;--d:7.5s">射出速度</b>
+    <b class="ctl-tag pop" data-in="fire" style="--x:62%;--y:64%;--d:0s">発射</b>
   </div>
-  <!-- いま見せている動き（ステップごとに右下に出る） -->
-  <div class="move-card pop" data-only="rail"><span class="n latin">1</span><b>レール移動</b></div>
-  <div class="move-card pop" data-only="yaw"><span class="n latin">2</span><b>砲塔の旋回</b></div>
-  <div class="move-card pop" data-only="speed"><span class="n latin">3</span><b>射出速度の調整</b></div>
-  <div class="move-card pop" data-only="fire"><span class="n latin">4</span><b>発射</b></div>
 </section>
 
 <!-- ===================================================================

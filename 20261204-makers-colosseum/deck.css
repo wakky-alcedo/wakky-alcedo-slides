@@ -46,19 +46,21 @@
 .s-hook .lower .sticker { font-size: 34px; }
 .s-hook .lower-title { margin-top: 18px; font: 56px var(--f-title); color: var(--white); text-shadow: 4px 4px 0 var(--ink); }
 
-/* ---- 2. ルール＋機体の動き：余白なしで ロボット｜コントローラ を画面いっぱいに、いまの動きをカードで右下に ---- */
+/* ---- 2. ルール＋機体の動き：余白なしで ロボット｜コントローラ を画面いっぱいに ---- */
 .s-moves .robot-view, .s-moves .ctrl-view { top: 0; height: 1080px; border: 0; box-shadow: none; }
 .s-moves .robot-view { left: 0; width: 1280px; }
 .s-moves .ctrl-view  { left: 1280px; width: 640px; border-left: 6px solid var(--ink); }
 .s-moves .frame-ink video { width: 100%; height: 100%; object-fit: cover; }
-.s-moves .cap { left: 24px; top: 24px; bottom: auto; }
+.s-moves .cap { left: 24px; top: 24px; bottom: auto; z-index: 4; }
 .s-moves .cam .live { position: absolute; right: 24px; top: 24px; z-index: 2; color: var(--white); background: var(--orange); padding: 2px 12px; font-size: 30px; border: 3px solid var(--ink); }
-.s-moves .move-card {
-  position: absolute; right: 60px; bottom: 80px; z-index: 5; display: flex; align-items: center; gap: 20px;
-  padding: 22px 40px 22px 26px; background: var(--white); border: 5px solid var(--ink); box-shadow: var(--shadow); transform: rotate(-2deg);
-}
-.s-moves .move-card .n { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--orange); color: var(--white); border: 4px solid var(--ink); font-size: 48px; }
-.s-moves .move-card b { font: 60px var(--f-title); color: var(--ink); white-space: nowrap; }
+/* ② 幕が上がる：ロボットの動画が上へ抜けて、下の Webカメラが出る */
+.s-moves .curtain { position: absolute; inset: 0; z-index: 3; background: var(--ink); border-bottom: 12px solid var(--orange);
+  transform: translateY(-104%); transition: transform .8s cubic-bezier(.7, 0, .3, 1); }
+.s-moves .curtain.shown { transform: none; }
+/* 字幕：操縦桿・ボタンの場所に。① では 移動 → 旋回 → 射出速度 と時間差で出る（--d） */
+.s-moves .ctl-tag { position: absolute; left: var(--x); top: var(--y); z-index: 3; translate: -50% -50%;
+  padding: 6px 18px; font: 40px var(--f-title); color: var(--ink); background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
+.s-moves .ctl-tag.shown { transition-delay: var(--d, 0s); }
 
 /* ---- 3. 実績 ---- */
 .s-results .photos { position: absolute; left: 80px; right: 80px; top: 230px; height: 520px; }

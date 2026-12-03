@@ -59,18 +59,15 @@
 
 | いつ | 送るもの |
 | --- | --- |
-| `moves.robot`（枠2 の最初） | `STOP` |
-| `moves.rail` | `DEMO RAIL` |
-| `moves.yaw` | `DEMO YAW` |
-| `moves.speed` | `DEMO SPEED` |
-| `moves.fire` | `SHOOT 1`。R を押すたびに `SHOOT 2` → `3` → `4` → `1` …（設定画面の「照準点の数」で一周） |
+| `moves.move`（枠2 ①） | `STOP`（ロボットは動画で見せる） |
+| `moves.fire`（枠2 ②） | 幕が上がって 1 秒後に `DEMO FIRE`。`DONE SHOOT` が「発射の場面で撃つ数」（既定 6）だけ返ったら `STOP`。R で `STOP` → 1.8 秒後に `DEMO FIRE` |
 | 枠2 を離れたとき | `STOP` |
 | 接続中ずっと | 1 秒ごとに `PING` |
 | 設定画面 | テストボタン・「今の姿勢を照準点 n に保存」（`POINT SAVE n`）・自由入力 |
 
 - R（もう一度）を押すと、そのステップのコマンドをもう一度送る（デモのやり直し）。
-- `moves.fire` で撃っている最中に R を押して `BUSY SHOOT <k>` が返ったら、スライドは番号を 1 つ戻す。次の R で同じ k をもう一度送るので、照準点が飛ばない。
-- 「照準点の数」は 1〜8。
+- `STOPPED CONTROLLER` / `STOP timeout` が返ったら、スライドは数えるのをやめる。
+- ロボットには照準点を「撃つ数」だけ覚えさせておく（6 なら `POINT SAVE 5`・`POINT SAVE 6` を追加）。
 - 振幅つきの `DEMO RAIL` / `DEMO YAW` はスライドからは送らない（既定値を使う）。必要なら `deck.js` の `serial` に書く。
 
 ## 安全

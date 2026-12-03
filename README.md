@@ -110,9 +110,9 @@ py tools/make_dist.py         # dist/ に公開用ファイルだけをまとめ
 ## スライドの仕組み（編集するとき）
 
 - スライドは `index.html` の `<section class="slide" data-id="...">`、順番・段階・原稿は `deck.js`。
-- 進むボタンを押すごとの段階（ステップ）には名前（`deck.js` の `steps[].id`）が付いている。「スライドid.ステップid」で呼ぶ（例 `moves.rail`＝枠2のレール移動）。
-  発表者画面のステップ一覧と、スライド画面の URL（`#s=moves&k=rail`）に出るので、直してほしい箇所はこの名前で伝えればよい。
-- 段階表示：要素に `data-in="rail"`（そのステップから表示）、`data-out="fire"`（そのステップで消える）、`data-only="yaw"`（そのステップだけ）。番号（0 始まり）でも書ける。
+- 進むボタンを押すごとの段階（ステップ）には名前（`deck.js` の `steps[].id`）が付いている。「スライドid.ステップid」で呼ぶ（例 `moves.fire`＝枠2の発射）。
+  発表者画面のステップ一覧と、スライド画面の URL（`#s=moves&k=fire`）に出るので、直してほしい箇所はこの名前で伝えればよい。
+- 段階表示：要素に `data-in="move"`（そのステップから表示）、`data-out="fire"`（そのステップで消える）、`data-only="crank"`（そのステップだけ）。番号（0 始まり）でも書ける。
   出方は `pop` / `rise` / `slide-l` クラス。
 - 寄り道：`deck.js` のステップに `detour: 'gear'` → `.detour[data-for="gear"]` が出て、映像が左下に縮む。
 - 質疑用スライドは `hidden: true`（通常の送りでは飛ばし、質疑画面・全体表示から行ける）。
