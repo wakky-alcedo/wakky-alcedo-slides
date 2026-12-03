@@ -46,7 +46,7 @@ window.DECK = {
       ],
       notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<br>そして、ご覧のように、次々と的を狙って発射します。<p class="aside">② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
 
-    { id: 'results', no: 3, title: '実績', at: 40, dur: 10,
+    { id: 'results', no: 3, title: '実績', at: 30, dur: 8,
       steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],
       notes: '3つのイベントで、およそ400人が来場し、200人以上の方に体験いただきました。' },
 
