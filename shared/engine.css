@@ -113,6 +113,10 @@ dialog.settings .row { display: flex; gap: 10px; align-items: center; flex-wrap:
 dialog.settings .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-top: 10px; align-items: center; }
 dialog.settings select, dialog.settings input[type=number] { border: 2px solid var(--ink); padding: 6px 8px; background: var(--white); border-radius: 6px; }
 dialog.settings input[type=range] { width: 100%; accent-color: var(--orange); }
+dialog.settings .ser-ops > .row { margin-top: 10px; }
+dialog.settings .ser-ops.off > :not(.ser-off-note) { opacity: .4; filter: grayscale(1); pointer-events: none; }
+dialog.settings .ser-off-note { display: none; margin: 10px 0 0; }
+dialog.settings .ser-ops.off .ser-off-note { display: block; }
 dialog.settings .hint { color: var(--ink-60); font-size: 13px; margin: 8px 0 0; }
 .cam-preview { width: 100%; aspect-ratio: 16 / 9; margin-top: 10px; border: 3px solid var(--ink); }
 .cam-frame { position: absolute; inset: 0; border: 2px dashed var(--mustard); z-index: 1; pointer-events: none; }

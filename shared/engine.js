@@ -586,6 +586,36 @@
           <p class="hint">オフにすると、枠2はカメラの代わりに録画した動画を流し、シリアルは送らない。</p>
         </section>
         <section>
+          <h3>ロボット（ESP32 シリアル）</h3>
+          <div class="row">
+            <span class="ser-state">未接続</span>
+            <label>速度 <select name="baud"><option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>9600</option></select></label>
+            <button type="button" class="btn primary" data-a="ser-connect">接続</button>
+            <button type="button" class="btn" data-a="ser-close">切断</button>
+          </div>
+          <div class="ser-ops">
+            <p class="hint ser-off-note">ロボットにつなぐと使えます（上の「接続」）。</p>
+          <div class="row ser-test">
+            ${['STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
+          </div>
+          <div class="row">
+            <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="20" value="1" style="width:4em"> に</label>
+            <button type="button" class="btn" data-a="pt-save">保存</button>
+            <span class="hint">（POINT SAVE n。コントローラで狙いを合わせてから押す）</span>
+          </div>
+          <div class="row">
+            <input type="text" name="serLine" placeholder="コマンドを入力（例 POINT SAVE 1）" style="flex:1;min-width:16em" autocomplete="off">
+            <button type="button" class="btn" data-a="ser-send">送信</button>
+          </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <label>照準点の数 <input type="number" name="aimN" min="1" max="20" style="width:4em"></label>
+            <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
+          </div>
+          <pre class="ser-log"></pre>
+          <p class="hint">はじめて使う PC では、ポートの選択はスライド画面側（この画面で接続を押す）で行う。一度許可すれば次回から自動で接続する。</p>
+        </section>
+        <section>
           <h3>Webカメラ</h3>
           <div class="row"><select name="cam"></select><button type="button" class="btn" data-a="cam-refresh">再読込</button></div>
           <div class="cam-preview cam"><div class="cam-frame"></div></div>
@@ -598,33 +628,6 @@
             <button type="button" class="btn" data-a="cam-reset">トリミングを戻す</button>
           </div>
           <p class="hint">枠の中が本番スライドの左側にそのまま映る（縦横比 16:9 の窓）。</p>
-        </section>
-        <section>
-          <h3>ロボット（ESP32 シリアル）</h3>
-          <div class="row">
-            <span class="ser-state">未接続</span>
-            <label>速度 <select name="baud"><option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>9600</option></select></label>
-            <button type="button" class="btn primary" data-a="ser-connect">接続</button>
-            <button type="button" class="btn" data-a="ser-close">切断</button>
-          </div>
-          <div class="row ser-test">
-            ${['STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
-          </div>
-          <div class="row">
-            <label>照準点の数 <input type="number" name="aimN" min="1" max="20" style="width:4em"></label>
-            <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
-          </div>
-          <div class="row">
-            <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="20" value="1" style="width:4em"> に</label>
-            <button type="button" class="btn" data-a="pt-save">保存</button>
-            <span class="hint">（POINT SAVE n。コントローラで狙いを合わせてから押す）</span>
-          </div>
-          <div class="row">
-            <input type="text" name="serLine" placeholder="コマンドを入力（例 POINT SAVE 1）" style="flex:1;min-width:16em" autocomplete="off">
-            <button type="button" class="btn" data-a="ser-send">送信</button>
-          </div>
-          <pre class="ser-log"></pre>
-          <p class="hint">はじめて使う PC では、ポートの選択はスライド画面側（この画面で接続を押す）で行う。一度許可すれば次回から自動で接続する。</p>
         </section>
         <section>
           <h3>時間</h3>
@@ -692,6 +695,9 @@
       const renderLog = (connected, log) => {
         dlg.querySelector('.ser-state').textContent = connected ? '接続中' : '未接続';
         dlg.querySelector('.ser-state').classList.toggle('ok', connected);
+        const ops = dlg.querySelector('.ser-ops');                  // つながっていないときはグレーアウト
+        ops.classList.toggle('off', !connected);
+        ops.querySelectorAll('button, input').forEach((n) => { n.disabled = !connected; });
         dlg.querySelector('.ser-log').textContent = log.map((l) => `${new Date(l.t).toLocaleTimeString()} ${({ tx: '→', rx: '←', sys: '・', skip: '×' })[l.dir] || ''} ${l.line}`).join('\n');
         const pre = dlg.querySelector('.ser-log'); pre.scrollTop = pre.scrollHeight;
       };
