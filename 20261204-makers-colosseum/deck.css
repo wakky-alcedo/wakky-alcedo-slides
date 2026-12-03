@@ -141,8 +141,9 @@
 .dt-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; min-height: 0; }
 .dt-col { display: flex; flex-direction: column; min-height: 0; }
 .dt-col h3 { margin-top: 0; }
-.dt-over { position: absolute; inset: 24px; z-index: 2; display: flex; flex-direction: column; padding: 16px 22px 22px;
-  background: var(--white); border: 5px solid var(--ink); box-shadow: 10px 10px 0 var(--orange); }
+/* 下の吹き出しとぴったり同じ大きさ・余白で重ねる（画像の枠が下の回路図・配線図と同じ位置に来る） */
+.dt-over { position: absolute; inset: -5px; z-index: 2; display: flex; flex-direction: column; padding: 40px 46px 34px;
+  background: var(--white); border: 5px solid var(--ink); box-shadow: 14px 14px 0 var(--orange); }
 .dt-over h3 { margin-top: 0; }
 .slide[data-detour="board"] .detour[data-for="sch"] { transform: translate(-120px, 20px) rotate(-3deg); }
 .scene-slide:not([data-detour=""]) .sh { opacity: 0; }
