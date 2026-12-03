@@ -15,6 +15,7 @@
 | `PING` | — | `PONG` |
 | `STOP` | すべて止める（ローラーも） | `ACK STOP` |
 | `ROLLER STOP` | 射出ローラーを止める | `ACK ROLLER STOP` |
+| `ROLLER <v>` | 今すぐローラーを速さ v で回す。`ROLLER STOP` か `STOP` まで回しっぱなし | `ACK ROLLER <v>` |
 | `DEMO RAIL [振幅mm]` | 横移動を正弦波で振る（既定 ±150 mm・周期 7 秒） | `ACK DEMO RAIL` |
 | `DEMO YAW [振幅°]` | 旋回を正弦波で振る（既定 ±20°・周期 2.5 秒） | `ACK DEMO YAW` |
 | `DEMO SPEED` | ローラーを 低→高→低 と変え続ける | `ACK DEMO SPEED` |
@@ -25,6 +26,7 @@
 | `FIRE <n>` | 今の向きのまま n 発 | `ACK FIRE <n>` → 全部撃ち終わったら `DONE FIRE <n>` |
 | `POINT SAVE <k>` | 今の姿勢を照準点 k として覚える | `POINT <k> <rail> <yaw> <speed>`、`ACK POINT SAVE <k>` |
 | `POINT LIST` | 覚えている点の一覧 | `POINT <k> <rail> <yaw> <speed>` を 1 行ずつ、最後に `ACK POINT LIST` |
+| `SPEED <k> <v>` | 照準点 k のローラーの速さを v にして覚える。位置は変えない | `ACK SPEED <k>` |
 | `POINT RESET` | 初期値の 4 か所に戻す | `ACK POINT RESET` |
 | `STAT` | 状態を返す | （デモ機の実装どおり） |
 
@@ -33,7 +35,7 @@
 ### 数の単位
 
 - `rail`：mm　`yaw`：°
-- `speed`：ローラーの速さ。ポテンショと同じ 0〜1。
+- `speed`・`v`：ローラーの速さ。ポテンショと同じ 0〜1。
 - 撃てるのは `speed` が **0.67 以上**のとき。`POINT SAVE` のときはポテンショをそれ以上にしておく。
 
 ### 撃っている最中に来たコマンド
