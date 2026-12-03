@@ -615,6 +615,11 @@
             <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
           </div>
           <div class="row">
+            <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="20" value="1" style="width:4em"> に</label>
+            <button type="button" class="btn" data-a="pt-save">保存</button>
+            <span class="hint">（POINT SAVE n。コントローラで狙いを合わせてから押す）</span>
+          </div>
+          <div class="row">
             <input type="text" name="serLine" placeholder="コマンドを入力（例 POINT SAVE 1）" style="flex:1;min-width:16em" autocomplete="off">
             <button type="button" class="btn" data-a="ser-send">送信</button>
           </div>
@@ -654,6 +659,7 @@
       f('talk').onchange = () => st.set({ talk: +f('talk').value });
       f('qa').onchange = () => st.set({ qa: +f('qa').value });
       f('baud').onchange = () => st.set({ baud: +f('baud').value });
+      f('ptK').onkeydown = (e) => e.stopPropagation();
       f('serLine').onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); dlg.querySelector('[data-a="ser-send"]').click(); } };
       f('aimN').onchange = () => st.set({ aimN: Math.max(1, +f('aimN').value | 0) });
       ['zoom', 'x', 'y'].forEach((n) => (f(n).oninput = () => camStore.set({ [n]: +f(n).value })));
@@ -676,6 +682,7 @@
           if (a.dataset.a === 'cam-reset') camStore.set({ zoom: 1, x: 0, y: 0, rotate: 0, mirror: false });
           if (a.dataset.a === 'ser-connect') await Serial.connect(true, st.get().baud);
           if (a.dataset.a === 'ser-close') await Serial.disconnect();
+          if (a.dataset.a === 'pt-save') { const k = Math.max(1, +f('ptK').value | 0); this.send('POINT SAVE ' + k); }
           if (a.dataset.a === 'ser-send') { const v = f('serLine').value.trim(); if (v) { this.send(v); f('serLine').value = ''; } }
         } catch (err) { this.logLine('エラー: ' + err.message); }
       });
