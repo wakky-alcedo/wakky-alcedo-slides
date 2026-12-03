@@ -9,10 +9,21 @@
    - notes：原稿（README の原稿欄）。HTML 可
    ========================================================================== */
 // 3D の部品指定：Inventor のインスタンス名（例 'ball:3'）を、1_loading-and-muzzle の中のものに限って照合する正規表現にする
-function inLoader(...names) {
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return names.map((n) => '\\|' + esc(n) + ' / (.* / )?1_loading-and-muzzle\\|');
-}
+// （部品は「部品名|インスタンス名」、かさ歯車のようなサブアセンブリは「インスタンス名」だけで入っている）
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function inSub(sub, names) { return names.map((n) => '(\\||/ )' + escRe(n) + ' / (.* / )?' + escRe(sub) + '\\|'); }
+// 0_gun-turret.iam の Z+ の向き（モデル座標。砲塔は全体の座標から 4.6° 回っている）。弾倉・歯車の回転軸もこの向き
+const TURRET_Z = [0.0795, 0, 0.9968];
+// 装填のアニメーションの弾倉の回転（回転/秒。負で Z+ 面から見て右回り）。モータはこの 15 倍
+// ロボットの後ろ側（砲塔の Z+）から、横へ約 30°・上へ約 20° 振った向き
+const REAR_VIEW = [TURRET_Z[0] + 0.55 * 0.9968, 0.4, TURRET_Z[2] - 0.55 * 0.0795];
+const MAG = -0.1;
+// GT-65（とかさ歯車・倍速クランク）の回転：弾倉 84 → GT-38 12/30 → GT-65 12
+const CRANK_RATE = -MAG * 84 / 12 * 30 / 12;
+const inLoader =(...names) => inSub('1_loading-and-muzzle', names);
+const inMagazine = (...names) => inSub('1_magazine', names);
+// サブアセンブリ（例 '1_magazine:1'）の中の部品すべて
+const wholeSub = (sub, inst) => ['(^|/ )' + escRe(sub) + '\\|' + escRe(inst) + '( / |$)'];
 window.DECK = {
   id: '20261204-makers-colosseum',
   title: '対戦型ロボットシューティングゲーム',
@@ -55,8 +66,19 @@ window.DECK = {
         { id: 'whole',   label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
         { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
         { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
-        { id: 'feed',    label: '本線に戻る：送り・装填の部品が組み付く', shot: 'robot2', build: 5, focus: null },
-        { id: 'gear',    label: '寄り道：1モータで送りと装填（歯車列の最適化）', detour: 'gear', shot: 'feeder', focus: 'feeder' },
+        { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）と 1_loading-and-muzzle の残り（薄い色）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000 },
+        // 寄り道（歯車列の最適化、detour: 'gear'）はまだ出さない
+        { id: 'gear',    label: '弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', shot: 'feeder', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], view: TURRET_Z, ortho: true },
+        // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
+        { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の羽根に押された玉が上で中心へ落ちて装填される。倍速クランクも同時に回る', shot: 'loading', focus: null,
+          pale: ['firing', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
+        { id: 'onemotor', label: '寄り道：送り＋装填を同期（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
+          view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
+        // 寄り道を閉じたら：残りの部品が組み付きながら、透視投影でロボットの後ろ側（砲塔の Z+）すこし斜めから
+        { id: 'rebuild', label: '寄り道を閉じる → 残りの部品が組み付きながら、透視投影でロボットの後ろ側すこし斜めからの視点へ', shot: 'robot3', focus: null,
+          keep: null, pale: null, view: REAR_VIEW, frame: ['ShootingRobot|', '!rail'], flyMs: 2600 },
         { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
       ],
       notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
@@ -122,8 +144,16 @@ window.DECK = {
       { url: 'media/robot.glb' },
     ],
     groups: {
-      crank: ['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      screw: ['CapScrew'],   // ねじ（M3・M2 のキャップスクリュー）は解体中は出さない（keep に入れない）
+      crank:['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
+      rail: ['(^|/ )角材2×2:'],   // レール（0_carriage の中の角材）。構図から外すときに '!rail'
       feed: inLoader('ball:3', 'Ar27_GT-22_3D-2:1'),   // ラックで押し出す球と押し出す部品（firing より先に書く）
+      // 枠5 mech.feed で組み付ける部品（keep に書いた順に組み付く）
+      gt32:  inLoader('Ar27_GT-32_AR:1'),
+      bevel: inLoader('かさ歯車:3'),
+      gt65:  inLoader('Ar27_GT-65_3D:1'),
+      gt63:  inLoader('Ar27_GT-63_3D:1'),
+      rs385: inLoader('MABUCHI_OneSideShaft_RS-385PH:2'),
       // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
         '1000KV Brushless Motor:3', '1000KV Brushless Motor:4',
@@ -136,6 +166,11 @@ window.DECK = {
         'Ar27_GT-22_3D-2:1',
         // 'Ar27_GT-25_3D:1' は STEP に入っていない。ねじ（M3-CapScrew）は表示しない
       ),
+      loader: wholeSub('1_loading-and-muzzle', '1_loading-and-muzzle:1'),   // 上のどれにも入らない残り
+      // 弾倉（枠5 mech.gear で丸ごと持ってくる）。GT-38・GT-37・GT-1 だけ普通の色
+      magkey: inMagazine('Ar27_GT-38_PP:1', 'Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'),
+      magballs: inMagazine('ball:2', 'ball:5'),   // 弾倉の中の玉（装填のアニメーションで動かす）
+      magazine: wholeSub('1_magazine', '1_magazine:1'),
     },
     assembly: [],
     edges: true,
@@ -155,6 +190,25 @@ window.DECK = {
         pinionCenter: [-6.02, 700.662, 120.515], pinionRadius: 5.3,
         withRack: ['Ar27_GT-22_3D-2:1'],   // ラックと一緒に動く
         pushed: ['ball:3'],                // ラックに押され、いちばん先まで行ったところに置いていかれる
+      },
+      // 装填：モータ（GT-63）→ GT-38（大）→ GT-65・かさ歯車／GT-38（小）→ 弾倉の内歯車 GT-37（GT-1 と一緒に回る）。
+      // 弾倉は Z+ 面から見て右回り。
+      // 歯数（CAD から数えた）：GT-63 14、GT-38 30/12、GT-37 内歯車 84、GT-65 12 → モータ : 弾倉 = 30/14 × 84/12 = 15 : 1（15:1 は固定。干渉しない範囲でモジュール最大に調整した結果）
+      // 回転の速さは弾倉（MAG 回転/秒）を基準に、歯数の比で決める
+      // 玉は弾倉と一緒に上がり、いちばん上で弾倉の中心（ball:3 の位置）へ落ちる
+      loading: {
+        type: 'gear-train', axis: TURRET_Z,
+        rotors: [
+          { parts: ['Ar27_GT-37_PP:1', 'Ar27_GT-1_3D:2'], center: [-13.7, 722.5, 78.5], rate: MAG },
+          { parts: ['Ar27_GT-38_PP:1'], center: [53.04, 700.7, 125.83], rate: MAG * 84 / 12 },              // 内歯車とかみ合う：同じ向き
+          { parts: ['Ar27_GT-63_3D:1'], center: [29.37, 726.66, 128.02], rate: -MAG * 84 / 12 * 30 / 14 },  // モータ
+          { parts: ['Ar27_GT-65_3D:1', 'かさ歯車1:1'], center: [20.28, 700.66, 137.7], rate: CRANK_RATE },
+          // かさ歯車 12 : 12 → 倍速クランクの軸（GT-32・かさ歯車2 も同じ軸）は GT-65 と同じ速さ
+          { parts: ['かさ歯車2:1', 'Ar27_GT-32_AR:1'], axis: [-0.9968, 0, 0.0795], center: [1.44, 700.663, 154.53], rate: CRANK_RATE },
+        ],
+        drive: { mech: 'crank', rate: CRANK_RATE },   // 倍速クランクも同時に回す
+        // 玉は羽根（15 枚、24° おき）の間に 1 個ずつ。後ろの羽根に押される（羽根から 11.2° ＝ 玉の半径ぶん前）
+        balls: { parts: ['ball:2', 'ball:5'], center: [-13.7, 722.5, 78.5], rate: MAG, fins: 15, fin0: 18.1, gap: 11.2, land: 'ball:3', hide: ['ball:3'] },
       },
     },
   },
@@ -189,7 +243,7 @@ window.DECK = {
   };
 
   // ---- 5. 歯車列の最適化（gearcore.js を実際に回す） ----
-  // 採用した解。null のときは成立解のうち余裕（score）が最大のものを表示する。
+  // 採用した解。null のときは成立解のうちモジュールが最大のもの（同じなら余裕 score が大きいもの）を表示する。
   //   例: { m1: 1.5, m2: 1.5, zr: 14, zb: 16, zg1: 40, zg2: 40, zy: 105 }
   const GEAR_PICK = null;
 
@@ -217,7 +271,8 @@ window.DECK = {
         const hit = R.find((r) => ['m1', 'm2', 'zr', 'zb', 'zg1', 'zg2', 'zy'].every((k) => r[k] === GEAR_PICK[k] || (k === 'zr' && r.zrList.includes(GEAR_PICK.zr))));
         if (hit) return Object.assign({}, hit, { zr: GEAR_PICK.zr });
       }
-      return R.reduce((a, b) => (b.score > a.score ? b : a));
+      const mod = (r) => Math.min(r.m1, r.m2);
+      return R.reduce((a, b) => (mod(b) > mod(a) || (mod(b) === mod(a) && b.score > a.score) ? b : a));
     },
     // 1 つの解を SVG に描く
     layout(r, svg) {
@@ -265,7 +320,7 @@ window.DECK = {
       };
       this.raf = requestAnimationFrame(f);
     },
-    // 寄り道に入ったときの演出：現行設計（9:1）→ 探索 → 採用解（15:1）
+    // 寄り道に入ったときの演出：15:1 は固定 → 干渉しない組み合わせを探索 → モジュール最大の解
     play(el, instant) {
       const svg = el.querySelector('.gears');
       const $ = (s) => el.querySelector(s);
@@ -276,8 +331,6 @@ window.DECK = {
       if (!G) return;
       this.precompute();
       const S = this.search;
-      const old = { m1: 1.2, m2: 1.2, zr: 12, zb: 15, zg1: 35, zg2: 35, zy: 135 };
-      const ref = G.FIG2_REFERENCE.center;
       const showFinal = () => {
         const p = this.pick();
         if (!p) { verdict.textContent = '探索中…'; this.seq = setTimeout(showFinal, 400); return; }
@@ -285,23 +338,21 @@ window.DECK = {
         this.spin(svg, 260);
         const rv = p.ratio;
         ratio.textContent = (Math.round(rv * 10) / 10) + ' : 1';
-        verdict.textContent = '目標 15 : 1 を満たす'; verdict.classList.add('ok');
+        verdict.textContent = `モジュール最大 m${p.m1 === p.m2 ? p.m1 : p.m1 + ' / ' + p.m2}`; verdict.classList.add('ok');
         bar.style.width = '100%';
         tried.textContent = (S ? S.total : 0).toLocaleString();
         found.textContent = (S ? S.results.length : 0).toLocaleString();
         const li = document.createElement('li');
         li.className = 'pick';
-        li.textContent = `採用  m${p.m1}  赤${p.zr} 青${p.zb} 緑${p.zg1}${p.layered ? '/' + p.zg2 : ''} 黄${p.zy}`;
+        li.textContent = `採用  m${p.m1}${p.m1 === p.m2 ? '' : '/' + p.m2}  赤${p.zr} 青${p.zb} 緑${p.zg1}${p.layered ? '/' + p.zg2 : ''} 黄${p.zy}`;
         ticker.prepend(li);
       };
       ticker.innerHTML = '';
       verdict.classList.remove('ok');
       if (instant) { showFinal(); return; }
-      // ① 現行設計
-      this.layout({ m1: old.m1, m2: old.m2, zr: old.zr, zb: old.zb, zg1: old.zg1, zg2: old.zg2, zy: old.zy,
-        centers: { R: ref.red, B: ref.blue, G: ref.green, Y: [0, 0] } }, svg);
-      this.spin(svg, 260);
-      ratio.textContent = '9 : 1'; verdict.textContent = '現行：目標 15 : 1 に届かない';
+      // ① 15:1 は固定。ここから干渉しない組み合わせを探す
+      svg.innerHTML = '';
+      ratio.textContent = '15 : 1'; verdict.textContent = '固定';
       bar.style.width = '0%'; tried.textContent = '0'; found.textContent = '0';
       // ② 探索の早送り（成立解を次々に描く）
       this.seq = setTimeout(() => {
@@ -324,7 +375,7 @@ window.DECK = {
             this.layout(r, svg);
             const li = document.createElement('li');
             li.className = 'ok';
-            li.textContent = `✓ m${r.m1}  赤${r.zr} 青${r.zb} 緑${r.zg1}${r.layered ? '/' + r.zg2 : ''} 黄${r.zy}  比 ${r.ratio.toFixed(2)}`;
+            li.textContent = `✓ m${r.m1}${r.m1 === r.m2 ? '' : '/' + r.m2}  赤${r.zr} 青${r.zb} 緑${r.zg1}${r.layered ? '/' + r.zg2 : ''} 黄${r.zy}`;
             ticker.prepend(li);
             while (ticker.children.length > 14) ticker.lastChild.remove();
           }
