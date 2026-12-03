@@ -155,6 +155,7 @@ class Scene3D {
     }
     this.keep = null;
     this.applyBuild(Infinity, true);
+    if (cfg.onlyKept) this.setKeep(null, true);   // onlyKept のグループは最初は隠しておく
     // 機構アニメーション
     this.mechs = {};
     for (const [k, m] of Object.entries(cfg.mechanisms || {})) {
@@ -244,7 +245,9 @@ class Scene3D {
     // 飛んでいた部品が戻る（組み付く）ときは、keep に書いたグループの順に 1 つずつ
     const back = set ? [...set].filter((g) => this.parts.some((p) => p.obj.userData.group === g && p.xTo === 1)) : [];
     for (const p of this.parts) {
-      const out = set && !set.has(p.obj.userData.group) ? 1 : 0;
+      // onlyKept のグループ（別の版の部品など）は、keep に名前があるときだけ出す
+      const g = p.obj.userData.group;
+      const out = (set ? !set.has(g) : (cfg.onlyKept || []).includes(g)) ? 1 : 0;
       if (out && !p.away) {
         const uc = this.units.get(p.unit).getCenter(new THREE.Vector3());
         const dir = uc.sub(center); dir.y = Math.max(dir.y, 0) + dir.length() * 0.5;

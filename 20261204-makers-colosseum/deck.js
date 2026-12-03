@@ -84,9 +84,8 @@ window.DECK = {
         // ⑦ 実写に切り替わって発射（05-real）
         { id: 'real',    label: '実写に切り替わって発射（05-real）', shot: 'launcher', build: 99, focus: null },
         // ⑧〜⑩ ツインモータ：CAD に戻って発射機構だけに → シングルホイール（旧版）からツインに → 実写で発射
-        // TODO シングルホイールの 3D（ShootingRobot_singlewheel.stp）を入れて、twin-cad で旧版を見せ、twin で今の形に切り替える
-        { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす（旧：シングルホイール）', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 2400 },
-        { id: 'twin',    label: 'ツインモータに切り替わる' },
+        { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす。射出部分は旧版（シングルホイール）', shot: 'firing', keep: ['old', 'feed', 'crank'], flyMs: 2400 },
+        { id: 'twin',    label: 'ツインモータに切り替わる（旧版が飛んでいき、今の射出部分が組み付く）', keep: ['firing', 'feed', 'crank'] },
         { id: 'twin-real', label: '実写に戻って発射（05-twin）' },
       ],
       notes: '機械面のこだわりは、なんといっても、弾倉の内側の小さいスペースにぎっちり詰まった機構です。<br>このスペースに収めるために、弾倉からの弾供給から、送り出しまでを1つのモータで行っています。<br>その機構を紹介します。<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li></ul>' },
@@ -150,8 +149,12 @@ window.DECK = {
   scene: {
     models: [
       { url: 'media/robot.glb' },
+      // シングルホイール（ツインモータにする前）の射出部分だけ。tools/glb_extract.py で抜き出し、robot.glb の位置に合わせたもの
+      { url: 'media/robot-single.glb', name: 'single' },
     ],
+    onlyKept: ['old'],   // keep に書いたときだけ出すグループ
     groups: {
+      old: ['(^|/ )single\|single:1( |$)'],   // 旧版（シングルホイール）の射出部分。いちばん先に書く（ほかのグループに取られないように）
       screw: ['CapScrew'],   // ねじ（M3・M2 のキャップスクリュー）は解体中は出さない（keep に入れない）
       crank:['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
       rail: ['(^|/ )角材2×2:'],   // レール（0_carriage の中の角材）。構図から外すときに '!rail'
