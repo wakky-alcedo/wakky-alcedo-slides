@@ -225,7 +225,7 @@
 
     init(def) {
       this.def = def;
-      this.store = makeStore('arte-settings:' + def.id, Object.assign({ demo: true, talk: 180, qa: 180, baud: 115200, timerView: 'both' }, def.defaults || {}));
+      this.store = makeStore('arte-settings:' + def.id, Object.assign({ demo: true, talk: 180, qa: 180, baud: 115200, aimN: 4, timerView: 'both' }, def.defaults || {}));
       this.hooks = def.hooks || {};
       const sections = $$('.slide');
       this.slides = def.slides.map((s, idx) => {
@@ -385,10 +385,18 @@
       this.media(el, k, slideChanged, replay, instant);
       // カメラ
       if (!IS_PREVIEW && $('.cam', el) && this.store.get().demo) Camera.start().then(() => Camera.attachAll()).catch(() => {});
-      // シリアル
+      // シリアル：ステップに入ったときと R（もう一度）で送る。
+      // serial に {k} があれば照準点の番号に置き換える（入ったとき 1、R を押すたびに +1、照準点の数を超えたら 1 に戻る）
       if (!IS_PREVIEW && this.store.get().demo && step.serial) {
-        Serial.send(step.serial);
-        this.broadcast({ type: 'serial', line: step.serial });
+        let line = step.serial;
+        if (line.includes('{k}')) {
+          const n = Math.max(1, this.store.get().aimN | 0);
+          this.aimK = replay && this.aimStep === step ? (this.aimK % n) + 1 : 1;
+          this.aimStep = step;
+          line = line.replace('{k}', this.aimK);
+        }
+        Serial.send(line);
+        this.broadcast({ type: 'serial', line });
       }
       // フック
       const hook = this.hooks[s.id];
@@ -600,7 +608,15 @@
             <button type="button" class="btn" data-a="ser-close">切断</button>
           </div>
           <div class="row ser-test">
-            ${['STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'FIRE 1', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
+            ${['STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
+          </div>
+          <div class="row">
+            <label>照準点の数 <input type="number" name="aimN" min="1" max="20" style="width:4em"></label>
+            <span class="hint">発射の場面で R を押すたびに SHOOT 1 → 2 → … と次の照準点へ（この数を超えたら 1 に戻る）</span>
+          </div>
+          <div class="row">
+            <input type="text" name="serLine" placeholder="コマンドを入力（例 POINT SAVE 1）" style="flex:1;min-width:16em" autocomplete="off">
+            <button type="button" class="btn" data-a="ser-send">送信</button>
           </div>
           <pre class="ser-log"></pre>
           <p class="hint">はじめて使う PC では、ポートの選択はスライド画面側（この画面で接続を押す）で行う。一度許可すれば次回から自動で接続する。</p>
@@ -629,7 +645,7 @@
       // 値の反映
       const load = () => {
         const s = st.get(), c = camStore.get();
-        f('demo').checked = !!s.demo; f('talk').value = s.talk; f('qa').value = s.qa; f('baud').value = String(s.baud);
+        f('demo').checked = !!s.demo; f('talk').value = s.talk; f('qa').value = s.qa; f('baud').value = String(s.baud); f('aimN').value = s.aimN;
         f('zoom').value = c.zoom; f('x').value = c.x; f('y').value = c.y; f('rotate').value = String(c.rotate); f('mirror').checked = !!c.mirror;
       };
       load();
@@ -638,6 +654,8 @@
       f('talk').onchange = () => st.set({ talk: +f('talk').value });
       f('qa').onchange = () => st.set({ qa: +f('qa').value });
       f('baud').onchange = () => st.set({ baud: +f('baud').value });
+      f('serLine').onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); dlg.querySelector('[data-a="ser-send"]').click(); } };
+      f('aimN').onchange = () => st.set({ aimN: Math.max(1, +f('aimN').value | 0) });
       ['zoom', 'x', 'y'].forEach((n) => (f(n).oninput = () => camStore.set({ [n]: +f(n).value })));
       f('rotate').onchange = () => camStore.set({ rotate: +f('rotate').value });
       f('mirror').onchange = () => camStore.set({ mirror: f('mirror').checked });
@@ -658,6 +676,7 @@
           if (a.dataset.a === 'cam-reset') camStore.set({ zoom: 1, x: 0, y: 0, rotate: 0, mirror: false });
           if (a.dataset.a === 'ser-connect') await Serial.connect(true, st.get().baud);
           if (a.dataset.a === 'ser-close') await Serial.disconnect();
+          if (a.dataset.a === 'ser-send') { const v = f('serLine').value.trim(); if (v) { this.send(v); f('serLine').value = ''; } }
         } catch (err) { this.logLine('エラー: ' + err.message); }
       });
       this.fillCams = fillCams;

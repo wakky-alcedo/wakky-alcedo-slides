@@ -3,7 +3,7 @@
    - slides[].steps：進むボタンを押すごとの段階。label は発表者画面の「次に押すと…」に出る
        id：ステップの名前。「スライドid.ステップid」（例 moves.rail）で呼ぶ。発表者画面の一覧と URL（#s=moves&k=rail）に出る
            index.html の data-in / data-out / data-only / data-segs は番号の代わりにこの名前で書く
-       serial：そのステップに入ったときに ESP32 へ送るコマンド（デモありのときだけ）
+       serial：そのステップに入ったときと R（もう一度）で ESP32 へ送るコマンド（デモありのときだけ）。{k} は照準点の番号（R ごとに +1）
        detour：寄り道パネルの名前（index.html の .detour[data-for]）
    - at / dur：発表開始からの予定時刻と長さ（秒）。発表者画面のペース表示に使う
    - notes：原稿（README の原稿欄）。HTML 可
@@ -44,7 +44,7 @@ window.DECK = {
         { id: 'rail',    label: '① レール移動', serial: 'DEMO RAIL' },
         { id: 'yaw',     label: '② 砲塔の旋回', serial: 'DEMO YAW' },
         { id: 'speed',   label: '③ 射出速度の調整', serial: 'DEMO SPEED' },
-        { id: 'fire',    label: '④ 発射', serial: 'DEMO FIRE' },
+        { id: 'fire',    label: '④ 発射', serial: 'SHOOT {k}' },
       ],
       notes: '的に当てると相手のHPが減り、制限時間内に多く削った方が勝ちです。<br>ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<p class="aside">押すたびにロボットがその動きを続ける（次を押すまで）。スライドを離れると STOP を送る。</p>' },
 
