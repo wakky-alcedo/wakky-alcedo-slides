@@ -19,8 +19,9 @@ async function precache(report) {
     const url = new URL(f, self.registration.scope).href;
     if (!(await cache.match(url))) {
       try {
-        const res = await fetch(url, { cache: 'reload' });
-        if (res.ok) { bytes += +(res.headers.get('content-length') || 0); await cache.put(url, res); }
+        // …/index.html は Cloudflare が …/ へ転送するので、最初から …/ を取りに行く
+        const res = await fetch(url.replace(/index\.html$/, ''), { cache: 'reload' });
+        if (res.ok) { bytes += +(res.headers.get('content-length') || 0); await cache.put(url, await plain(res)); }
       } catch (err) { /* 1つ失敗しても続ける（開いたときにもう一度試す） */ }
     }
     done++;
@@ -65,17 +66,24 @@ async function respond(req, url) {
   let hit = await cache.match(key);
   if (!hit && key.endsWith('/')) hit = await cache.match(key + 'index.html');
   if (hit) {
+    if (hit.redirected) hit = await plain(hit);       // 古い保存分の救済
     const range = req.headers.get('range');
     return range ? sliceRange(hit, range) : hit;
   }
   // 保存していないもの：ネットから取って保存しておく
   try {
     const res = await fetch(req);
-    if (res.ok && res.status === 200 && !req.headers.get('range')) cache.put(key, res.clone());
+    if (res.ok && res.status === 200 && !req.headers.get('range')) cache.put(key, await plain(res.clone()));
     return res;
   } catch (err) {
     return new Response('オフラインで、このファイルは保存されていません: ' + url.pathname, { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
+}
+
+// 転送を経た応答（redirected）はページとして返すと ERR_FAILED になるので、中身だけの応答に作り直す
+async function plain(res) {
+  if (!res.redirected) return res;
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
 async function sliceRange(res, range) {
