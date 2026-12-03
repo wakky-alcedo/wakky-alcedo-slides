@@ -45,4 +45,11 @@ code { font: 700 .75em ui-monospace, Consolas, monospace; background: var(--ink)
 .btn.big { font-size: 24px; padding: 14px; }
 
 /* ステップの名前（修正の指示に使う。例 moves.rail） */
-.steps .sid, .next-text .sid { font: 600 .78em/1 ui-monospace, Consolas, monospace; opacity: .55; margin-right: .3em; }
+.steps .sid, .next-text .sid, .p-label .sid { font: 600 .78em/1 ui-monospace, Consolas, monospace; opacity: .55; margin-right: .3em; }
+
+/* NOW の大きさ（⇔ スライダー）。--now は 0〜100。小さくした分だけ原稿が広がる */
+.p-now .frame { width: calc(var(--now, 100) * 1%); }
+.now-hidden .p-now .frame { display: none; }
+.now-size { margin-left: 12px; font-size: 14px; color: var(--ink-60); display: inline-flex; align-items: center; gap: 4px; }
+.now-size input { width: 140px; accent-color: var(--orange); }
+.now-sid { font-size: 15px; }

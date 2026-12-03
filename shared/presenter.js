@@ -38,7 +38,8 @@
   </header>
   <main class="p-main">
     <section class="p-now">
-      <div class="p-label"><span class="latin">NOW</span> <span class="now-title"></span><span class="plan"></span></div>
+      <div class="p-label"><span class="latin">NOW</span> <span class="now-sid sid"></span><span class="now-title"></span><span class="plan"></span>
+        <label class="now-size" title="NOW の大きさ（左いっぱいで消す）">⇔ <input type="range" min="0" max="100" step="1"></label></div>
       <div class="frame"><iframe class="pv-now" src="index.html?mode=preview" title="現在"></iframe></div>
     </section>
     <section class="p-next">
@@ -109,10 +110,18 @@
     return nx == null ? null : { i: nx, k: 0 };
   };
   const pvNow = $('.pv-now'), pvNext = $('.pv-next');
+  // NOW の大きさ（0〜100%、0 で消す）。会場でカンペとして使うときは小さく・消して原稿を広く。この PC に覚えておく
+  const NK = 'arte-now-size:' + def.id;
+  const nowSize = $('.now-size input');
+  const setNow = (v) => { v = Math.max(0, Math.min(100, +v)); document.body.style.setProperty('--now', v); document.body.classList.toggle('now-hidden', v < 3); nowSize.value = v; };
+  setNow(localStorage.getItem(NK) ?? 100);
+  nowSize.oninput = () => { setNow(nowSize.value); localStorage.setItem(NK, nowSize.value); };
+  nowSize.onkeydown = (e) => e.stopPropagation();
   const post = (fr, i, k) => fr.contentWindow && fr.contentWindow.postMessage({ type: 'goto', slide: i, step: k }, '*');
   function render() {
     const s = slides[state.slide];
     const nx = peekNext(state.slide, state.step);
+    $('.now-sid').textContent = `${s.id}.${(s.steps[state.step] || {}).id || state.step}`;
     $('.now-title').textContent = `${s.no != null ? s.no + '. ' : ''}${s.title || s.id}（${state.step + 1}/${s.steps.length}）`;
     $('.plan').textContent = s.at != null ? `予定 ${fmt(s.at)}–${fmt(s.at + (s.dur || 0))}（${s.dur}秒）` : (s.hidden ? '質疑用' : '');
     $('.notes').innerHTML = s.notes || '<span class="muted">（原稿なし）</span>';
