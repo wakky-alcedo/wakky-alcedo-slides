@@ -47,6 +47,7 @@
 | `ERR <コマンド>` | 知らないコマンド・範囲外の k など |
 | `DONE <コマンド>` | `AIM` / `SHOOT` / `FIRE` の動きが終わったとき（例 `DONE SHOOT 2`） |
 | `STOPPED CONTROLLER` | コントローラが操作されて、デモや自動の動きを止めたとき |
+| `STOP timeout` | 3 秒何も届かず、見張りで止まったとき |
 | `POINT <k> <rail> <yaw> <speed>` | `POINT LIST` への返事（1 点 1 行） |
 
 ## 安全
@@ -123,7 +124,7 @@ void pollSlideSerial() {
     if (ch == '\n') { line.trim(); if (line.length()) handleCommand(line); line = ""; }
     else if (ch != '\r' && line.length() < 64) line += ch;
   }
-  if (mode != M_NONE && millis() - lastRx > 3000) mode = M_NONE;                 // 見張り
+  if (mode != M_NONE && millis() - lastRx > 3000) { mode = M_NONE; Serial.println("STOP timeout"); }   // 見張り
   if (mode != M_NONE && /* controllerActive() */ false) { mode = M_NONE; Serial.println("STOPPED CONTROLLER"); }
 
   const float t = millis() / 1000.0f;
