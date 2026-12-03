@@ -40,21 +40,18 @@
      2. ルール＋機体の動き（0:15–0:30）
      =================================================================== -->
 <section class="slide bg-grid s-moves" data-id="moves">
-  <!-- 左：ロボット。① は動画、② で幕が上がって Webカメラ（デモなしは撃つ場面の動画）に -->
+  <!-- 1つの動画（上にロボット・下にコントローラ）。1.00 秒から流す。② で幕が上がって Webカメラ（デモなしは撃つ場面の動画）に -->
   <div class="robot-view frame-ink">
     <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
     <div class="media only-nodemo"><video data-media="02-robot-fire" data-segs="fire:0-end"></video></div>
-    <div class="media curtain" data-out="fire"><video data-media="02-robot" data-segs="move:0-end"></video></div>
-    <span class="cap">ロボット</span>
-  </div>
-  <!-- 右：コントローラの動画。字幕は操縦桿・ボタンの場所に（左から 移動・射出速度・発射・旋回。位置 --x/--y は動画が届いたら合わせる） -->
-  <div class="ctrl-view frame-ink">
-    <div class="media"><video data-media="02-controller" data-segs="move:0-18,fire:18-end"></video></div>
-    <span class="cap">コントローラ</span>
-    <b class="ctl-tag pop" data-in="move" style="--x:16%;--y:64%;--d:.4s">移動</b>
-    <b class="ctl-tag pop" data-in="move" style="--x:86%;--y:64%;--d:4s">旋回</b>
-    <b class="ctl-tag pop" data-in="move" style="--x:38%;--y:80%;--d:7.5s">射出速度</b>
-    <b class="ctl-tag pop" data-in="fire" style="--x:62%;--y:64%;--d:0s">発射</b>
+    <div class="curtain" data-out="fire">
+      <div class="media"><video data-media="02-move" data-segs="move:1-end"></video></div>
+      <!-- 字幕：動画の時刻に合わせる（動画 1.00 秒＝ステップの始まり）。左から 移動・射出速度・発射・旋回 の場所に -->
+      <b class="ctl-tag pop" data-in="move" style="--x:36%;--y:74%;--d:0s">移動</b>
+      <b class="ctl-tag pop" data-in="move" style="--x:66%;--y:56%;--d:2.35s">旋回</b>
+      <b class="ctl-tag pop" data-in="move" style="--x:44%;--y:96%;--d:4.45s">射出速度</b>
+      <b class="ctl-tag pop" data-in="move" style="--x:53%;--y:74%;--d:7.25s">発射</b>
+    </div>
   </div>
 </section>
 

@@ -40,11 +40,12 @@ window.DECK = {
 
     { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 15,
       steps: [
-        { id: 'move', label: '① 移動・旋回・射出速度：ロボットの動画とコントローラの動画。字幕が 移動 → 旋回 → 射出速度 と出る', serial: 'STOP' },
+        // 動画（1.00 秒から）と同じ順にロボットも動かす：レール右左 → 旋回右左 → ローラ速度を上げる → 今の位置で 1 発
+        { id: 'move', label: '① 動画（上 ロボット・下 コントローラ）。字幕 移動 → 旋回 → 射出速度 → 発射。ロボットも DEMO SHOW で同じ動き', serial: 'DEMO SHOW' },
         // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE、DONE SHOOT が設定の数だけ返ったら STOP
         { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE（6 発で STOP）' },
       ],
-      notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整ができます。<br>そして、ご覧のように、次々と的を狙って発射します。<p class="aside">② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
+      notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整をして発射します。<br>今回は、自動制御モードで、次々と的を狙って発射します。<p class="aside">① は DEMO SHOW（動画と同じ動き）。② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
 
     { id: 'results', no: 3, title: '実績', at: 30, dur: 8,
       steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],

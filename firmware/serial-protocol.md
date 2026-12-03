@@ -21,6 +21,16 @@
 | `DEMO SPEED` | ローラーを 低→高→低 と変え続ける | `ACK DEMO SPEED` |
 | `DEMO FIRE` | 照準点を順に回り、各点で 1 発 | `ACK DEMO FIRE`、1 発ごとに `DONE SHOOT <k>` |
 | `DEMO AIM` | 照準点を順に回るだけ | `ACK DEMO AIM` |
+| `DEMO SHOW` | 枠2 ① の動画と同じ動きを 1 回だけ（下の表）。照準は合わせず、今いる位置で 1 発撃つ | `ACK DEMO SHOW`、撃ったら `DONE SHOOT 0`、全部終わったら `DONE DEMO SHOW` |
+
+`DEMO SHOW` の時間割（受け取った時刻を 0 秒とする。動画の 1.00 秒＝0 秒）：
+
+| 時刻 | 動き |
+| --- | --- |
+| 0〜2.35 秒 | レールを 右 → 左（終わりは元の位置） |
+| 2.35〜4.45 秒 | 旋回を 右 → 左（終わりは元の向き） |
+| 4.45〜7.25 秒 | ローラーの速度を上げる（撃てる速度 0.67 以上まで） |
+| 7.25 秒 | 今いる位置で 1 発 |
 | `AIM <k>` | 照準点 k に合わせる | `ACK AIM <k>` → `DONE AIM <k>` |
 | `SHOOT <k>` | 照準点 k に合わせて 1 発 | `ACK SHOOT <k>` → `DONE SHOOT <k>` |
 | `FIRE <n>` | 今の向きのまま n 発 | `ACK FIRE <n>` → 全部撃ち終わったら `DONE FIRE <n>` |
@@ -59,7 +69,7 @@
 
 | いつ | 送るもの |
 | --- | --- |
-| `moves.move`（枠2 ①） | `STOP`（ロボットは動画で見せる） |
+| `moves.move`（枠2 ①） | `DEMO SHOW`（動画と同時に同じ動き）。R でもう一度 `DEMO SHOW` |
 | `moves.fire`（枠2 ②） | 幕が上がって 1 秒後に `DEMO FIRE`。`DONE SHOOT` が「発射の場面で撃つ数」（既定 6）だけ返ったら `STOP`。R で `STOP` → 1.8 秒後に `DEMO FIRE` |
 | 枠2 を離れたとき | `STOP` |
 | 接続中ずっと | 1 秒ごとに `PING` |
