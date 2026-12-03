@@ -596,12 +596,12 @@
           <div class="ser-ops">
             <p class="hint ser-off-note">ロボットにつなぐと使えます（上の「接続」）。</p>
           <div class="row ser-test">
-            ${['STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
+            ${['STOP', 'ROLLER STOP', 'DEMO RAIL', 'DEMO YAW', 'DEMO SPEED', 'DEMO FIRE', 'DEMO AIM', 'AIM 1', 'SHOOT 1', 'FIRE 1', 'POINT LIST', 'HELLO'].map((c) => `<button type="button" class="btn" data-send="${c}">${c}</button>`).join('')}
           </div>
           <div class="row">
             <label>今の姿勢を照準点 <input type="number" name="ptK" min="1" max="20" value="1" style="width:4em"> に</label>
             <button type="button" class="btn" data-a="pt-save">保存</button>
-            <span class="hint">（POINT SAVE n。コントローラで狙いを合わせてから押す）</span>
+            <span class="hint">（POINT SAVE n。コントローラで狙いを合わせ、ポテンショを 0.67 以上にしてから押す）</span>
           </div>
           <div class="row">
             <input type="text" name="serLine" placeholder="コマンドを入力（例 POINT SAVE 1）" style="flex:1;min-width:16em" autocomplete="off">
