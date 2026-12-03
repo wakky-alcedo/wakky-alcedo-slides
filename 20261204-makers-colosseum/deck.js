@@ -59,27 +59,37 @@ window.DECK = {
       notes: '私たちは、前回この場で発表させていただいた、空間リズムゲームのときから、「テレビゲームと違って、現物に触れる体験を提供すること」、「親子など複数人で遊べること」をコンセプトにしてきました。' },
 
     // ---- 5〜8 は 1 つの 3D 空間（DECK.scene）をカメラが移動する ----
-    { id: 'mech', no: 5, title: 'ロボット：機械', at: 85, dur: 20, scene: true,
+    { id: 'mech', no: 5, title: 'ロボット：機械', at: 53, dur: 40, scene: true,
       steps: [
-        { id: 'whole',   label: 'ロボットの全体', shot: 'robot', focus: null, keep: null },
-        { id: 'firing',  label: '発射機構だけ残して解体（サブアセンブリごとに飛んでいく）→ 発射機構の全体を説明', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200 },
-        { id: 'crank',   label: '寄り道：倍速クランク（真横から拡大、他は薄く）→ 倍速クランクを再生', detour: 'crank', shot: 'crank', keep: ['firing', 'feed', 'crank'], focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 },
-        { id: 'feed',    label: '本線に戻る：送り・装填の部品（GT-32・かさ歯車・GT-65・GT-63・モータ）と 1_loading-and-muzzle の残り（薄い色）が組み付く → ギヤ側（後ろ側、Z+ 面）から', shot: 'robot2', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000 },
-        // 寄り道（歯車列の最適化、detour: 'gear'）はまだ出さない
-        { id: 'gear',    label: '弾倉 1_magazine を丸ごと持ってくる（GT-38・GT-37・GT-1 以外は薄い色）', shot: 'feeder', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], view: TURRET_Z, ortho: true },
-        // 装填：動く部品（モータ・歯車・弾倉・玉）以外を薄くして、Z+ 面から平行投影で
-        { id: 'load',    label: '色を薄くして平行投影に → モータが回り、弾倉の羽根に押された玉が上で中心へ落ちて装填される。倍速クランクも同時に回る', shot: 'loading', focus: null,
-          pale: ['firing', 'loader', 'magazine'], view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
-        { id: 'onemotor', label: '寄り道：送り＋装填を同期（歯車列の最適化）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
+        // ① 実写：小さいスペースに収まった機構が動く（05-intro）。後ろの 3D は同じ構図で待っておく（構図は動画が届いたら合わせる）
+        { id: 'intro',   label: '実写：弾倉の内側の小さいスペースで機構が動く（05-intro）', shot: 'robot', focus: null, keep: null, build: 99 },
+        // ② 実写が消えて、同じ構図の CAD に
+        { id: 'cad',     label: '実写から同じ構図の CAD にふっと切り替わる' },
+        // ③ 分解 → 倍速クランクに寄って動かす（寄り道の吹き出しは出さない）
+        { id: 'crank',   label: '分解（発射機構だけ残す）→ 倍速クランクに寄って動かす', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200,
+          then: [{ after: 3400, shot: 'crank', focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 }] },
+        // ④ 送りの部品が組み付く → 1 秒あけて弾倉 → 組み上がったらすぐ装填が動き出す
+        { id: 'assemble', label: '送りの部品が組み付く → 1秒後に弾倉 → 組み上がったら装填が動き出す（自動で続く）', shot: 'robot2', focus: null,
+          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000,
+          then: [
+            { after: 3000, shot: 'feeder', keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], flyMs: 1600 },
+            { after: 1600, shot: 'loading', pale: ['firing', 'loader', 'magazine'], frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
+          ] },
+        // ⑤ 装填は動かしたまま、最適化プログラム（送り＋装填を同期する歯車列）を上に重ねる
+        { id: 'ratio',   label: '最適化プログラムを重ねる（送り＋装填を同期）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
-        // 寄り道を閉じたら：残りの部品が組み付きながら、透視投影でロボットの後ろ側（砲塔の Z+）すこし斜めから
-        { id: 'rebuild', label: '寄り道を閉じる → 残りの部品が組み付きながら、透視投影でロボットの後ろ側すこし斜めからの視点へ', shot: 'robot3', focus: null,
+        // ⑥ 重ねた画面を閉じる → 残りの部品が組み付きながら、ロボットの後ろ側すこし斜めから
+        { id: 'rebuild', label: '最適化の画面を閉じる → 完成まで組み立てる（後ろ側すこし斜めから）', shot: 'robot3', focus: null,
           keep: null, pale: null, view: REAR_VIEW, frame: ['ShootingRobot|', '!rail'], flyMs: 2600 },
-        { id: 'real',    label: '本線に戻る：全部組み上がる → 実物の映像に切り替わって発射', shot: 'launcher', build: 99, focus: null },
+        // ⑦ 実写に切り替わって発射（05-real）
+        { id: 'real',    label: '実写に切り替わって発射（05-real）', shot: 'launcher', build: 99, focus: null },
+        // ⑧〜⑩ ツインモータ：CAD に戻って発射機構だけに → シングルホイール（旧版）からツインに → 実写で発射
+        // TODO シングルホイールの 3D（ShootingRobot_singlewheel.stp）を入れて、twin-cad で旧版を見せ、twin で今の形に切り替える
+        { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす（旧：シングルホイール）', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 2400 },
+        { id: 'twin',    label: 'ツインモータに切り替わる' },
+        { id: 'twin-real', label: '実写に戻って発射（05-twin）' },
       ],
-      notes: '<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li><li>密度が高くてかっこいい</li></ul>' },
+      notes: '機械面のこだわりは、なんといっても、弾倉の内側の小さいスペースにぎっちり詰まった機構です。<br>このスペースに収めるために、弾倉からの弾供給から、送り出しまでを1つのモータで行っています。<br>その機構を紹介します。<ul><li>倍速クランク</li><li>1モータで送りと装填までやる機構</li></ul>' },
 
     { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 105, dur: 15, scene: true,
       steps: [

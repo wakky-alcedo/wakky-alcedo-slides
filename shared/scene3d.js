@@ -655,6 +655,7 @@ if (cfg) {
     layer.classList.toggle('on', on);
     document.body.classList.toggle('scene-on', on);
     if (!on) { S.setMech(null); S._last = null; return; }
+    if (!S.mechs) return; // モデルの読み込み前（読み込み後に sync(true) でやり直す）
     // そのステップまでの指定を積み重ねる（書いていない項目は前のステップを引き継ぐ）
     const st = {};
     for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep', 'pale']) if (key in s.steps[i]) st[key] = s.steps[i][key];
@@ -668,6 +669,20 @@ if (cfg) {
     if (!jump && (changed || Deck._replaying)) {
       if (cur.buildFrom != null) S.applyBuild(cur.buildFrom, true);
       if (cur.shotFrom && cfg.shots[cur.shotFrom]) S.flyTo(cfg.shots[cur.shotFrom], 0);
+    }
+    // then：1 回押すと時間差で続く小さな段階 [{ after: ミリ秒（前の段階から）, ...指定 }, ...]。
+    // 指定は前の段階に積み重ねる。戻る・ジャンプのときは最後の段階まで一気に反映する
+    clearTimeout(S._thenTimer);
+    if (cur.then && (changed || instant || Deck._replaying)) {
+      const stages = [];
+      let acc = st;
+      for (const t of cur.then) { const { after, ...rest } = t; acc = Object.assign({}, acc, rest); stages.push([after || 0, acc]); }
+      if (jump) { S.apply(stages[stages.length - 1][1], true); return; }
+      S.apply(st, false);
+      let i = 0;
+      const next = () => { if (i >= stages.length) return; const [ms, s2] = stages[i++]; S._thenTimer = setTimeout(() => { S.apply(s2, false); next(); }, ms); };
+      next();
+      return;
     }
     if (changed || instant || Deck._replaying) S.apply(st, jump);
   }

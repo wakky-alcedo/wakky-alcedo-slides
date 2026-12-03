@@ -115,6 +115,7 @@
 .scene-slide { background: transparent; }
 .scene-slide .real-view { position: absolute; inset: 0; z-index: 3; transition: opacity .8s ease 1.4s; }
 .scene-slide .real-view.instant, .slide.instant .real-view { transition: none; }
+.scene-slide .intro-view { transition-delay: 0s; }   /* 枠5 ① の実写は、次を押したらすぐ CAD に溶ける */
 .real-tag { position: absolute; right: 80px; top: 70px; font-size: 40px; }
 
 .detour {
