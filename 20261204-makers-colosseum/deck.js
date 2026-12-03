@@ -93,11 +93,10 @@ window.DECK = {
     { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 105, dur: 15, scene: true,
       steps: [
         { id: 'zoom',    label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
-        { id: 'sch',     label: '寄り道：AIで作った回路図', detour: 'sch', shot: 'circuit-side', focus: 'circuit' },
-        { id: 'board',   label: '寄り道のまま：基板の配線は人力', detour: 'board', shot: 'circuit-side', focus: 'circuit' },
-        { id: 'debug',   label: '本線に戻る：デバッグもAIで', shot: 'circuit', focus: 'circuit' },
+        { id: 'ai',      label: '吹き出し：左に AIで作った回路図、右に人力で配線した基板', detour: 'ai' },
+        { id: 'debug',   label: '吹き出しの上に重ねる：AIでデバッグしている様子（06-debug）', detour: 'ai' },
       ],
-      notes: '<p class="aside">（原稿未記入）要点：生成AIで基板を設計／回路図はAI、配線は人力／デバッグもAIでやった</p>' },
+      notes: '回路は回路図のみ生成AIで設計しました。<br>設計した9月当時は「既存のやり方にとらわれないアプローチ」だったはずなんですが、今は皆何なら配線までAIでやってますよね。<br>また、AIに書き込みとロジックアナライザを操作させ、デバッグまで自動化しました。' },
 
     { id: 'controller', no: 7, title: 'コントローラ', at: 120, dur: 10, scene: true,
       steps: [

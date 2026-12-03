@@ -122,15 +122,17 @@
      =================================================================== -->
 <section class="slide scene-slide s-circuit" data-id="circuit">
   <header class="sh"><h2 class="sh-ja">生成AIで基板を設計</h2></header>
-  <div class="detour" data-for="sch">
-    <h3>回路図は <em>AI</em> がつくった</h3>
-    <div class="dt-body media contain"><img data-media="06-schematic" alt="AIで作った回路図"></div>
+  <!-- 吹き出し：左に AI の回路図、右に人力の基板。debug でデバッグの画像を全体に重ねる -->
+  <div class="detour dt-wide" data-for="ai">
+    <div class="dt-cols">
+      <div class="dt-col"><h3>回路図は <em>AI</em></h3><div class="dt-body media contain"><img data-media="06-schematic" alt="AIで作った回路図"></div></div>
+      <div class="dt-col"><h3>配線は <em>人の手</em></h3><div class="dt-body media contain"><img data-media="06-board" alt="手で配線した基板"></div></div>
+    </div>
+    <div class="dt-over pop" data-in="debug">
+      <h3>デバッグも <em>AI</em> で</h3>
+      <div class="dt-body media contain"><img data-media="06-debug" alt="AIでデバッグしている様子"></div>
+    </div>
   </div>
-  <div class="detour" data-for="board">
-    <h3>基板の配線は <em>人の手</em> で</h3>
-    <div class="dt-body media contain"><img data-media="06-board" alt="手で配線した基板"></div>
-  </div>
-  <div class="aside-chip sticker pop" data-in="debug">デバッグも AI と一緒に</div>
 </section>
 
 <!-- ===================================================================

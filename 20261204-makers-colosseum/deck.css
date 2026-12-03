@@ -134,7 +134,16 @@
 .slide[data-detour="crank"] .detour[data-for="crank"],
 .slide[data-detour="gear"] .detour[data-for="gear"],
 .slide[data-detour="sch"] .detour[data-for="sch"],
-.slide[data-detour="board"] .detour[data-for="board"] { opacity: 1; transform: none; pointer-events: auto; }
+.slide[data-detour="board"] .detour[data-for="board"],
+.slide[data-detour="ai"] .detour[data-for="ai"] { opacity: 1; transform: none; pointer-events: auto; }
+/* 枠6：横長の吹き出し（左 回路図・右 基板）。debug で全体にデバッグの画像を重ねる */
+.detour.dt-wide { left: 90px; width: 1740px; }
+.dt-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; min-height: 0; }
+.dt-col { display: flex; flex-direction: column; min-height: 0; }
+.dt-col h3 { margin-top: 0; }
+.dt-over { position: absolute; inset: 24px; z-index: 2; display: flex; flex-direction: column; padding: 16px 22px 22px;
+  background: var(--white); border: 5px solid var(--ink); box-shadow: 10px 10px 0 var(--orange); }
+.dt-over h3 { margin-top: 0; }
 .slide[data-detour="board"] .detour[data-for="sch"] { transform: translate(-120px, 20px) rotate(-3deg); }
 .scene-slide:not([data-detour=""]) .sh { opacity: 0; }
 .scene-slide .sh { transition: opacity .3s; }

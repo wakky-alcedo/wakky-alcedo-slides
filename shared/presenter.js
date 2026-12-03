@@ -116,7 +116,9 @@
   const setNow = (v) => { v = Math.max(0, Math.min(100, +v)); document.body.style.setProperty('--now', v); document.body.classList.toggle('now-hidden', v < 3); nowSize.value = v; };
   setNow(localStorage.getItem(NK) ?? 100);
   nowSize.oninput = () => { setNow(nowSize.value); localStorage.setItem(NK, nowSize.value); };
-  nowSize.onkeydown = (e) => e.stopPropagation();
+  // PageUp / PageDown（クリッカー）はスライダーに取られず、戻る・進むに使う。動かし終えたらフォーカスを外す
+  nowSize.onkeydown = (e) => { if (e.key === 'PageUp' || e.key === 'PageDown') e.preventDefault(); else e.stopPropagation(); };
+  nowSize.onchange = () => nowSize.blur();
   const post = (fr, i, k) => fr.contentWindow && fr.contentWindow.postMessage({ type: 'goto', slide: i, step: k }, '*');
   function render() {
     const s = slides[state.slide];
