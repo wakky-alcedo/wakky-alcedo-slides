@@ -19,7 +19,8 @@
 | `DEMO RAIL [振幅mm]` | 横移動を正弦波で振る（既定 ±150 mm・周期 7 秒） | `ACK DEMO RAIL` |
 | `DEMO YAW [振幅°]` | 旋回を正弦波で振る（既定 ±20°・周期 2.5 秒） | `ACK DEMO YAW` |
 | `DEMO SPEED` | ローラーを 低→高→低 と変え続ける | `ACK DEMO SPEED` |
-| `DEMO FIRE` | 照準点を順に回り、各点で 1 発 | `ACK DEMO FIRE`、1 発ごとに `DONE SHOOT <k>` |
+| `DEMO FIRE` | 照準点を順に回り、各点で 1 発（止めるまで繰り返す） | `ACK DEMO FIRE`、1 発ごとに `DONE SHOOT <k>` |
+| `DEMO FIRE <n>` | 照準点 1 から順に回り、各点で 1 発。**n 発撃ったら自分で止まる**（繰り返さない）。途中で `STOP` を受けたらすぐ止まる | `ACK DEMO FIRE <n>`、1 発ごとに `DONE SHOOT <k>`、撃ち終わったら `DONE DEMO FIRE` |
 | `DEMO AIM` | 照準点を順に回るだけ | `ACK DEMO AIM` |
 | `DEMO SHOW` | 枠2 ① の動画と同じ動きを 1 回だけ（下の表）。照準は合わせず、今いる位置で 1 発撃つ | `ACK DEMO SHOW`、撃ったら `DONE SHOOT 0`、全部終わったら `DONE DEMO SHOW` |
 
@@ -70,8 +71,8 @@
 | いつ | 送るもの |
 | --- | --- |
 | `moves.move`（枠2 ①） | `DEMO SHOW`（動画と同時に同じ動き）。R でもう一度 `DEMO SHOW` |
-| `moves.fire`（枠2 ②） | 幕が上がって 1 秒後に `DEMO FIRE`。`DONE SHOOT` が「発射の場面で撃つ数」（既定 6）だけ返ったら `STOP`。R で `STOP` → 1.8 秒後に `DEMO FIRE` |
-| 枠2 を離れたとき | `STOP` |
+| `moves.fire`（枠2 ②） | 幕が上がって 1 秒後に `DEMO FIRE <n>`（n＝「発射の場面で撃つ数」、既定 6）。ロボットは n 発で自分で止まる。`DONE SHOOT` が n 回か `DONE DEMO FIRE` が返ったら、予備に `STOP`。撃っている最中に ② に戻っても送り直さない。R で `STOP` → 1.8 秒後に `DEMO FIRE <n>` |
+| 枠2 を離れたとき | `STOP`。ただし `DEMO FIRE <n>` で撃っている最中は送らない（撃ち切ってから上の予備の `STOP`） |
 | 接続中ずっと | 1 秒ごとに `PING` |
 | 設定画面 | テストボタン・「今の姿勢を照準点 n に保存」（`POINT SAVE n`）・自由入力 |
 

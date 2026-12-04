@@ -443,8 +443,9 @@
     },
     leave(s) {
       const hook = this.hooks[s.id];
-      if (hook && hook.leave) hook.leave({ deck: this, el: s.el });
-      if (!IS_PREVIEW && this.store.get().demo && s.steps.some((x) => x.serial)) {
+      // フックが 'keep' を返したら（デモの途中など）STOP を送らない。終わったらフックが自分で止める
+      const keep = hook && hook.leave ? hook.leave({ deck: this, el: s.el }) === 'keep' : false;
+      if (!keep && !IS_PREVIEW && this.store.get().demo && s.steps.some((x) => x.serial)) {
         Serial.send('STOP');
         this.broadcast({ type: 'serial', line: 'STOP' });
       }
@@ -625,7 +626,7 @@
           </div>
           <div class="row" style="margin-top:10px">
             <label>発射の場面で撃つ数 <input type="number" name="shots" min="1" max="8" style="width:4em"></label>
-            <span class="hint">枠2 ② で DEMO FIRE を送り、DONE SHOOT がこの数だけ返ったら STOP（ロボットに照準点をこの数だけ覚えさせておく）</span>
+            <span class="hint">枠2 ② で DEMO FIRE n（n＝この数）を送る。ロボットは n 発で自分で止まる（ロボットに照準点をこの数だけ覚えさせておく）</span>
           </div>
           <pre class="ser-log"></pre>
           <p class="hint">はじめて使う PC では、ポートの選択はスライド画面側（この画面で接続を押す）で行う。一度許可すれば次回から自動で接続する。</p>

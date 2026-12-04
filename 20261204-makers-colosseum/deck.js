@@ -42,10 +42,10 @@ window.DECK = {
       steps: [
         // 動画（1.00 秒から）と同じ順にロボットも動かす：レール右左 → 旋回右左 → ローラ速度を上げる → 今の位置で 1 発
         { id: 'move', label: '① 動画（上 ロボット・下 コントローラ）。字幕 移動 → 旋回 → 射出速度 → 発射。ロボットも DEMO SHOW で同じ動き', serial: 'DEMO SHOW' },
-        // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE、DONE SHOOT が設定の数だけ返ったら STOP
-        { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE（6 発で STOP）。デモなしは幕を上げず、動画の最後の画面のまま' },
+        // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE 6。6 発でロボットが自分で止まる。途中で次へ進んでも止めない
+        { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE 6（6 発で終わり。繰り返さない。途中で次へ進んでも撃ち切るまで止めない）。デモなしは幕を上げず、動画の最後の画面のまま' },
       ],
-      notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整をして発射します。<br>今回は、自動制御モードで、次々と的を狙って発射します。<p class="aside">① は DEMO SHOW（動画と同じ動き）。② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
+      notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整をして発射します。<br>今回は、自動制御モードで、次々と的を狙って発射します。<p class="aside">① は DEMO SHOW（動画と同じ動き）。② は幕が上がって 1 秒後に DEMO FIRE 6（設定の「発射の場面で撃つ数」）。撃ち切ったら終わり（繰り返さない）。途中で次のスライドへ進んでも、撃ち切るまで止めない。R でやり直し（STOP してから）。</p>' },
 
     { id: 'results', no: 3, title: '実績', at: 30, dur: 8,
       steps: [{ id: 'photos',  label: '3イベントの写真と体験人数' }],
@@ -250,26 +250,30 @@ window.DECK = {
   const H = window.DECK.hooks;
   const NS = 'http://www.w3.org/2000/svg';
 
-  // ---- 2. 機体の動き：② 発射。幕（.8 秒）が上がって 1 秒後に DEMO FIRE、DONE SHOOT が「撃つ数」だけ返ったら STOP ----
-  const fire = { timer: 0, on: false, done: 0, deck: null, hooked: false };
-  const fireOff = () => { clearTimeout(fire.timer); fire.on = false; };
+  // ---- 2. 機体の動き：② 発射。幕（.8 秒）が上がって 1 秒後に DEMO FIRE n（n＝撃つ数）。ロボットは n 発で自分で止まる（繰り返さない） ----
+  // 撃っている最中に次のスライドへ進んでも止めない（STOP を送らない）。裏で数え続け、n 発目か DONE DEMO FIRE で予備の STOP を送る
+  const fire = { timer: 0, on: false, done: 0, hooked: false };
+  const fireCancel = () => clearTimeout(fire.timer);   // まだ送っていない DEMO FIRE だけ取り消す
   H.moves = {
     step({ deck, step, preview, replay }) {
-      fireOff();
+      fireCancel();
       if (preview || step.id !== 'fire' || !deck.store.get().demo) return;
-      fire.deck = deck;
       if (!fire.hooked) {
         fire.hooked = true;
         deck.Serial.onLine((line) => {
           if (!fire.on) return;
-          if (/^(STOPPED CONTROLLER|STOP timeout)/.test(line)) return fireOff();
-          if (/^DONE SHOOT\b/.test(line) && ++fire.done >= (deck.store.get().shots | 0 || 6)) { fireOff(); deck.sendSerial('STOP'); }
+          if (/^(STOPPED CONTROLLER|STOP timeout|ACK STOP)/.test(line)) { fire.on = false; return; }
+          const end = /^DONE DEMO FIRE\b/.test(line) || (/^DONE SHOOT\b/.test(line) && ++fire.done >= (deck.store.get().shots | 0 || 6));
+          if (end) { fire.on = false; deck.sendSerial('STOP'); }
         });
       }
-      if (replay) deck.sendSerial('STOP');            // R：いったん止めてからやり直す
-      fire.timer = setTimeout(() => { fire.done = 0; fire.on = true; deck.sendSerial('DEMO FIRE'); }, 800 + 1000);
+      if (fire.on && !replay) return;                  // 撃っている最中に ② に戻ってきた：撃ち直さずそのまま続ける
+      if (replay) { fire.on = false; deck.sendSerial('STOP'); }   // R：いったん止めてからやり直す
+      const n = deck.store.get().shots | 0 || 6;
+      fire.timer = setTimeout(() => { fire.done = 0; fire.on = true; deck.sendSerial('DEMO FIRE ' + n); }, 800 + 1000);
     },
-    leave() { fireOff(); },
+    // 撃っている最中なら 'keep' を返す（エンジンはスライドを離れても STOP を送らない）
+    leave() { fireCancel(); return fire.on ? 'keep' : undefined; },
   };
 
   // ---- 3. 実績：数字のカウントアップ ----
