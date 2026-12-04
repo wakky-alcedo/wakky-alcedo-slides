@@ -90,11 +90,11 @@
 .s-results .ph .count { position: absolute; right: -16px; bottom: -24px; background: var(--white); border: 3px solid var(--ink); padding: 0 16px; font: 52px/1.2 var(--f-title); box-shadow: var(--shadow-sm); }
 .s-results .ph .count small { font-size: 26px; margin-left: 4px; }
 /* 登場アニメーション */
-.s-results.play .ph { animation: drop .6s cubic-bezier(.2, .9, .3, 1.3) both; }
-.s-results.play .ph2 { animation-delay: .25s; }
-.s-results.play .ph3 { animation-delay: .5s; }
-.s-results.play .tot { animation: drop .5s cubic-bezier(.2, .9, .3, 1.3) 1s both; }
-.s-results.play .tot + .tot { animation-delay: 1.2s; }
+.s-results.play .ph { animation: drop .3s cubic-bezier(.2, .9, .3, 1.3) both; }
+.s-results.play .ph2 { animation-delay: .06s; }
+.s-results.play .ph3 { animation-delay: .12s; }
+.s-results.play .tot { animation: drop .3s cubic-bezier(.2, .9, .3, 1.3) .25s both; }
+.s-results.play .tot + .tot { animation-delay: .3s; }
 @keyframes drop { from { opacity: 0; translate: 0 -60px; scale: 1.08; } to { opacity: 1; translate: 0 0; scale: 1; } }
 
 /* ---- 4. 設計の軸 ---- */

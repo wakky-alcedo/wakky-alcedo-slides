@@ -263,7 +263,7 @@ window.DECK = {
       el.querySelectorAll('[data-count]').forEach((n, j) => {
         const to = +n.dataset.count;
         if (instant || preview) { n.textContent = to; return; }
-        const t0 = performance.now() + (n.closest('.tot') ? 1000 : 300 + j * 250), dur = 900;
+        const t0 = performance.now() + (n.closest('.tot') ? 250 : 0), dur = 350;
         const f = (t) => {
           const p = Math.min(1, Math.max(0, (t - t0) / dur));
           n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
