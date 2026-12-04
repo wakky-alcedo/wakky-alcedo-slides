@@ -107,8 +107,8 @@ window.DECK = {
 
     { id: 'display', no: 8, title: '体験設計：LEDディスプレイ', at: 118, dur: 20, scene: true,
       steps: [
-        { id: 'move',    label: 'LEDディスプレイへ移動', shot: 'display', focus: 'display', build: 99 },
-        { id: 'hud',     label: '残り時間・HP・残弾' },
+        { id: 'move',    label: '動画：コントローラ → LEDディスプレイ（2秒）→ 残り時間が減るところを最後まで（約8秒、次へでも止めない）', shot: 'display', focus: 'display', build: 99 },
+        { id: 'hud',     label: '残り時間・残弾' },
         { id: 'lowammo', label: '残弾が少ないと低音で知らせる' },
       ],
       notes: '残弾が少ないと低音で知らせる機能は、現場で気づかないうちに打ち切ってしまう子がいたために追加した機能です。' },

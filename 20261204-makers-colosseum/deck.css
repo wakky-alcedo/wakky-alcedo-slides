@@ -193,9 +193,9 @@
 .s-display .hud { position: absolute; left: 80px; bottom: 120px; margin: 0; padding: 0; list-style: none; display: flex; gap: 20px; z-index: 5; }
 .s-display .hud li { background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow-sm); padding: 8px 22px; font-size: 30px; font-weight: 800; display: flex; gap: 12px; align-items: baseline; }
 .s-display .hud .latin { font-size: 40px; color: var(--orange); }
-.s-display .lowammo { position: absolute; right: 80px; top: 280px; z-index: 5; display: flex; gap: 20px; align-items: center; background: var(--mustard); border: 5px solid var(--ink); box-shadow: var(--shadow); padding: 22px 30px; max-width: 760px; }
+.s-display .lowammo { position: absolute; right: 40px; top: 600px; z-index: 5; display: flex; gap: 20px; align-items: center; background: var(--mustard); border: 5px solid var(--ink); box-shadow: var(--shadow); padding: 22px 30px; max-width: 580px; }
 .s-display .lowammo svg { width: 150px; flex: none; }
-.s-display .lowammo b { font: 46px/1.25 var(--f-title); }
+.s-display .lowammo b { font: 40px/1.25 var(--f-title); white-space: nowrap; }
 .s-display .lowammo small { display: block; margin-top: 8px; font-size: 24px; font-weight: 700; }
 .wave { animation: wave 1s ease-in-out infinite; transform-origin: 50px 40px; }
 @keyframes wave { 50% { opacity: .35; transform: scale(.92); } }

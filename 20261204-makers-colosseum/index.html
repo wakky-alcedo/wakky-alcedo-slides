@@ -152,9 +152,10 @@
      =================================================================== -->
 <section class="slide scene-slide s-display" data-id="display">
   <header class="sh"><h2 class="sh-ja">ひと目でわかる、試合の状況</h2></header>
+  <!-- 枠7 の続き：コントローラ → LEDディスプレイ（2秒）→ そのまま残り時間が減っていくところを最後まで流す（次へでも止めない） -->
+  <div class="real-view intro-view media" data-in="move"><video data-media="08-move" data-segs="move:0-end"></video></div>
   <ul class="hud rise" data-in="hud">
     <li><span class="latin">TIME</span>残り時間</li>
-    <li><span class="latin">HP</span>HP</li>
     <li><span class="latin">AMMO</span>残弾</li>
   </ul>
   <div class="lowammo pop" data-in="lowammo">
