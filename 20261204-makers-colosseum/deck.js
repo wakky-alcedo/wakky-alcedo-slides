@@ -156,7 +156,7 @@ window.DECK = {
     ],
     onlyKept: ['old', 'oldsame'],   // keep に書いたときだけ出すグループ
     groups: {
-      // robot-single.glb のうち、ツインと同じ部品が同じ位置にあるもの（ツイン版の部品を使うので出さない）。old より先に書く
+      // robot-single.glb のうち出さない部品：ツインと同じ部品が同じ位置にあるもの（ツイン版を使う）と、下のモータ（シングルにはない）。old より先に書く
       oldsame: inSub('single', ['Ar27_GT-13_AR:1', 'Ar27_GT-13_AR:2', 'Ar27_GT-15_PP:1', 'Ar27_GT-15_PP:2', 'Ar27_GT-16_PP:1', 'Ar27_GT-16_PP:2',
         'Ar27_GT-17_AP:1', 'Ar27_GT-17_AP:2', 'Ar27_GT-19_3D:1', 'Ar27_GT-19_3D:2', 'Ar27_GT-20_3D:1', 'Ar27_GT-20_3D:2',
         'SFL686ZZ:1', 'SFL686ZZ:2', 'Spacer_M3-D6-L15:1', 'Spacer_M3-D6-L15:2', '1000KV Brushless Motor:2']),
@@ -173,10 +173,10 @@ window.DECK = {
       rs385: inLoader('MABUCHI_OneSideShaft_RS-385PH:2'),
       // ツインだけの部品（シングルにはない。枠5 twin で組み付く）。firing より先に書く
       twin: inLoader('Ar27_GT-3_3D:2', 'Ar27_GT-3_3D:3', 'Ar27_GT-77_3D:1', 'Ar27_GT-77_3D:2', 'SFL686ZZ:3', 'SFL686ZZ:4',
-        '1000KV Brushless Motor:3'),
+        '1000KV Brushless Motor:3', '1000KV Brushless Motor:4'),
       // 発射機構のうちシングルとツインで共通の部品（枠5 の解体で twin と一緒に残す）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
-        '1000KV Brushless Motor:4', 'ball:3',
+        'ball:3',
         'SFL686ZZ:1', 'SFL686ZZ:2',
         'Ar27_GT-13_AR:1', 'Ar27_GT-13_AR:2',
         'Ar27_GT-15_PP:1', 'Ar27_GT-15_PP:2', 'Ar27_GT-16_PP:1', 'Ar27_GT-16_PP:2',
