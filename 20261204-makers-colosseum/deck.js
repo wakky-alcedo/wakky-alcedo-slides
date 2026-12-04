@@ -93,7 +93,7 @@ window.DECK = {
 
     { id: 'circuit', no: 6, title: 'ロボット：回路・制御', at: 93, dur: 15, scene: true,
       steps: [
-        { id: 'zoom',    label: '引いて、回路にズーム', shot: 'circuit', focus: 'circuit', build: 99 },
+        { id: 'zoom',    label: '動画：ロボットから回路へ寄っていく（3倍速・約3秒、基板のアップで止まる）', shot: 'circuit', focus: 'circuit', build: 99 },
         { id: 'ai',      label: '吹き出し：左に AIで作った回路図、右に人力で配線した基板', detour: 'ai' },
         { id: 'debug',   label: '吹き出しの上に重ねる：AIでデバッグしている様子（06-debug）', detour: 'ai' },
       ],
