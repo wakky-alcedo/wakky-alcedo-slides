@@ -58,10 +58,11 @@
   transform: translateY(-104%); transition: transform .8s cubic-bezier(.7, 0, .3, 1); }
 .s-moves .curtain.shown { transform: none; }
 .demo-off .s-moves .curtain { transform: none; }   /* デモなしは幕を上げない（02-move の最後の画面のまま） */
-/* 字幕：操縦桿・ボタンの場所に。① では 移動 → 旋回 → 射出速度 と時間差で出る（--d） */
+/* 字幕：操縦桿・ボタンの場所に。動画の再生位置が data-t を過ぎたら 移動 → 旋回 → 射出速度 → 発射 の順に出る */
 .s-moves .ctl-tag { position: absolute; left: var(--x); top: var(--y); z-index: 3; translate: -50% -50%;
   padding: 6px 18px; font: 40px var(--f-title); color: var(--ink); background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
-.s-moves .ctl-tag.shown { transition-delay: var(--d, 0s); }
+.s-moves .ctl-tag { opacity: 0; transform: scale(.6) rotate(-6deg); transition: opacity .4s ease, transform .5s cubic-bezier(.2, .9, .25, 1.15); }
+.s-moves .ctl-tag.on { opacity: 1; transform: none; }   /* 動画の再生位置で出す（deck.js の H.moves） */
 
 /* ---- 3. 実績 ---- */
 .s-results .photos { position: absolute; left: 80px; right: 80px; top: 230px; height: 520px; }

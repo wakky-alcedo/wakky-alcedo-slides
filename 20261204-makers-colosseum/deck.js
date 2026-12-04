@@ -5,6 +5,7 @@
            index.html の data-in / data-out / data-only / data-segs は番号の代わりにこの名前で書く
        serial：そのステップに入ったときと R（もう一度）で ESP32 へ送るコマンド（デモありのときだけ）。{k} は照準点の番号（R ごとに +1）
        detour：寄り道パネルの名前（index.html の .detour[data-for]）
+       fresh：true なら、戻ったとき・飛んだとき・読み込み直したときも、最後の状態ではなく最初から流す
    - at / dur：発表開始からの予定時刻と長さ（秒）。発表者画面のペース表示に使う
    - notes：原稿（README の原稿欄）。HTML 可
    ========================================================================== */
@@ -41,7 +42,7 @@ window.DECK = {
     { id: 'moves', no: 2, title: 'ルールと機体の動き', at: 15, dur: 15,
       steps: [
         // 動画（1.00 秒から）と同じ順にロボットも動かす：レール右左 → 旋回右左 → ローラ速度を上げる → 今の位置で 1 発
-        { id: 'move', label: '① 動画（上 ロボット・下 コントローラ）。字幕 移動 → 旋回 → 射出速度 → 発射。ロボットも DEMO SHOW で同じ動き', serial: 'DEMO SHOW' },
+        { id: 'move', label: '① 動画（上 ロボット・下 コントローラ）。字幕 移動 → 旋回 → 射出速度 → 発射。ロボットも DEMO SHOW で同じ動き（戻ったとき・飛んだときも最初から流す）', serial: 'DEMO SHOW', fresh: true },
         // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE 6。6 発でロボットが自分で止まる。途中で次へ進んでも止めない
         { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE 6（6 発で終わり。繰り返さない。途中で次へ進んでも撃ち切るまで止めない）。デモなしは幕を上げず、動画の最後の画面のまま' },
       ],
@@ -255,8 +256,9 @@ window.DECK = {
   const fire = { timer: 0, on: false, done: 0, hooked: false };
   const fireCancel = () => clearTimeout(fire.timer);   // まだ送っていない DEMO FIRE だけ取り消す
   H.moves = {
-    step({ deck, step, preview, replay }) {
+    step({ deck, el, step, preview, replay }) {
       fireCancel();
+      tagsWatch(el, preview);
       if (preview || step.id !== 'fire' || !deck.store.get().demo) return;
       if (!fire.hooked) {
         fire.hooked = true;
@@ -273,8 +275,19 @@ window.DECK = {
       fire.timer = setTimeout(() => { fire.done = 0; fire.on = true; deck.sendSerial('DEMO FIRE ' + n); }, 800 + 1000);
     },
     // 撃っている最中なら 'keep' を返す（エンジンはスライドを離れても STOP を送らない）
-    leave() { fireCancel(); return fire.on ? 'keep' : undefined; },
+    leave() { fireCancel(); cancelAnimationFrame(tagsRaf); return fire.on ? 'keep' : undefined; },
   };
+  // ① の字幕：02-move の再生位置が各ラベルの data-t（秒）を過ぎたら出す（動画とずれない。プレビューは全部出す）
+  let tagsRaf = 0;
+  function tagsWatch(el, preview) {
+    cancelAnimationFrame(tagsRaf);
+    const v = el.querySelector('video[data-media="02-move"]'), tags = [...el.querySelectorAll('.ctl-tag[data-t]')];
+    const tick = () => {
+      for (const t of tags) t.classList.toggle('on', preview || !v || v.currentTime >= +t.dataset.t - 0.02);
+      if (!preview && el.classList.contains('active')) tagsRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
 
   // ---- 3. 実績：数字のカウントアップ ----
   H.results = {

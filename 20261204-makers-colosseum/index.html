@@ -45,11 +45,11 @@
     <div class="cam only-demo"><span class="live latin">● LIVE</span></div>
     <div class="curtain" data-out="fire">
       <div class="media"><video data-media="02-move" data-segs="move:1-end"></video></div>
-      <!-- 字幕：動画の時刻に合わせる（動画 1.00 秒＝ステップの始まり）。左から 移動・射出速度・発射・旋回 の場所に -->
-      <b class="ctl-tag pop" data-in="move" style="--x:36%;--y:74%;--d:0s">移動</b>
-      <b class="ctl-tag pop" data-in="move" style="--x:66%;--y:56%;--d:2.35s">旋回</b>
-      <b class="ctl-tag pop" data-in="move" style="--x:44%;--y:96%;--d:4.45s">射出速度</b>
-      <b class="ctl-tag pop" data-in="move" style="--x:53%;--y:74%;--d:7.25s">発射</b>
+      <!-- 字幕：動画の再生位置が data-t（秒）を過ぎたら出す（deck.js の H.moves）。左から 移動・射出速度・発射・旋回 の場所に -->
+      <b class="ctl-tag" data-t="1.00" style="--x:36%;--y:74%">移動</b>
+      <b class="ctl-tag" data-t="3.35" style="--x:66%;--y:56%">旋回</b>
+      <b class="ctl-tag" data-t="5.45" style="--x:44%;--y:96%">射出速度</b>
+      <b class="ctl-tag" data-t="8.25" style="--x:53%;--y:74%">発射</b>
     </div>
   </div>
 </section>

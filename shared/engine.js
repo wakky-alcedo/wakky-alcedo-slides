@@ -373,7 +373,8 @@
 
     render(slideChanged, replay) {
       const s = this.slide, el = s.el, k = this.k, step = this.step;
-      const instant = this.dir <= 0 && !replay;
+      // 戻ったとき・飛んだときは最後の状態をすぐ出す（fresh: true のステップは、どう入っても最初から流す）
+      const instant = this.dir <= 0 && !replay && !step.fresh;
       this.slides.forEach((o) => o.el && o.el.classList.toggle('active', o === s));
       el.classList.toggle('instant', instant || IS_PREVIEW);
       el.dataset.step = k;
