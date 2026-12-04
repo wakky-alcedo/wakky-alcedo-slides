@@ -688,6 +688,9 @@ if (cfg) {
       return;
     }
     if (changed || instant || Deck._replaying) S.apply(st, jump);
+    // 画角合わせ用：URL に ?cam=x,y,z,tx,ty,tz,fov をつけると、そのカメラで固定する（ショットづくりの確認用）
+    const cam = new URLSearchParams(location.search).get('cam');
+    if (cam) { const a = cam.split(',').map(Number); S.flyTo({ pos: a.slice(0, 3), target: a.slice(3, 6), fov: a[6] || 35 }, 0); S.dirty = true; }
   }
   Deck.listeners.push(() => sync(false));
   if (Deck._started) sync(true);

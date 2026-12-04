@@ -63,7 +63,7 @@ window.DECK = {
     { id: 'mech', no: 5, title: 'ロボット：機械', at: 53, dur: 40, scene: true,
       steps: [
         // ① 実写：小さいスペースに収まった機構が動く（05-intro）。後ろの 3D は同じ構図で待っておく（構図は動画が届いたら合わせる）
-        { id: 'intro',   label: '実写：弾倉の内側の小さいスペースで機構が動く（05-intro）', shot: 'robot', focus: null, keep: null, build: 99 },
+        { id: 'intro',   label: '実写：弾倉の内側の小さいスペースで機構が動く（05-intro を繰り返し）', shot: 'intro', focus: null, keep: null, build: 99 },
         // ② 実写が消えて、同じ構図の CAD に
         { id: 'cad',     label: '実写から同じ構図の CAD にふっと切り替わる' },
         // ③ 分解 → 倍速クランクに寄って動かす（寄り道の吹き出しは出さない）
@@ -182,7 +182,10 @@ window.DECK = {
     },
     assembly: [],
     edges: true,
-    shots: {},
+    shots: {
+      // 05-intro の動画と同じ画角（弾倉を後ろのやや左上から）。動画の 1 コマ目と CAD を重ねて合わせた
+      intro: { pos: [-0.1308, 0.8802, 0.5005], target: [-0.01, 0.7297, 0.1051], fov: 20 },
+    },
     mechanisms: {
       // 倍速クランク：クランク GT-12 → 連結棒 GT-11 → ピニオン GT-10 が固定ラック GT-9 の上を転がり、ラック GT-8 が 2 倍動く
       // 点はモデル座標 [mm]（Overall_MockRail.stp の CAD 上の位置。GT-11・GT-12 の穴とピニオンの軸穴の中心）
