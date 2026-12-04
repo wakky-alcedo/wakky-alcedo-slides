@@ -67,8 +67,9 @@ window.DECK = {
         // ② 実写が消えて、同じ構図の CAD に
         { id: 'cad',     label: '実写から同じ構図の CAD にふっと切り替わる' },
         // ③ 分解 → 倍速クランクに寄って動かす（寄り道の吹き出しは出さない）
-        { id: 'crank',   label: '分解（発射機構だけ残す）→ 倍速クランクに寄って動かす', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 3200,
-          then: [{ after: 3400, shot: 'crank', focus: ['crank', 'feed'], mech: 'crank', ortho: true, flyMs: 1600 }] },
+        { id: 'crank',   label: '分解（発射機構だけ残す）→ 倍速クランクに寄って動かす', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 2000, explodeMs: 1000,
+          // クランクに寄りはじめて 0.4 秒で回り出す
+          then: [{ after: 2000, shot: 'crank', focus: ['crank', 'feed'], mech: 'crank', mechMs: 400, ortho: true, flyMs: 1200 }] },
         // ④ 送りの部品が組み付く → 1 秒あけて弾倉 → 組み上がったらすぐ装填が動き出す
         { id: 'assemble', label: '送りの部品が組み付く → 1秒後に弾倉 → 組み上がったら装填が動き出す（自動で続く）', shot: 'robot2', focus: null,
           keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000,

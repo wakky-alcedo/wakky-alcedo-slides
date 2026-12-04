@@ -175,7 +175,7 @@ class Scene3D {
   // ---- ステップの反映 ----
   apply(step, instant) {
     if ('focus' in step) this.setFocus(step.focus, instant, step.ghost);
-    if ('keep' in step) this.setKeep(step.keep, instant);
+    if ('keep' in step) this.setKeep(step.keep, instant, step.explodeMs);
     // pale：薄い色にするグループ（書いていなければ全部ふつうの色）
     const pale = new Set([].concat(step.pale || []));
     for (const p of this.parts) p.pale = pale.has(p.obj.userData.group);
@@ -183,7 +183,7 @@ class Scene3D {
     if (step.shot && cfg.shots && cfg.shots[step.shot]) this.flyTo(cfg.shots[step.shot], ms);
     else if (step.shot) this.flyTo(this.autoShot(step), ms); // ショット未作成：注目部品（なければ全体）が入る位置へ
     if (step.build != null) this.applyBuild(step.build, instant);
-    this.setMech(step.mech, ms); // カメラが寄り終わってから回し始める
+    this.setMech(step.mech, step.mechMs ?? ms); // ふつうはカメラが寄り終わってから回し始める（mechMs で早められる）
     this.dirty = true;
   }
 
@@ -230,7 +230,8 @@ class Scene3D {
 
   // 解体：keep のグループだけ残し、他はサブアセンブリごとに外へ飛んで消える。
   // 残す部品から遠いサブアセンブリから順に飛ばす。null で全部戻す
-  setKeep(k, instant) {
+  // explodeMs：部品が飛んでいくのを広げる時間（書かなければ cfg.explodeMs）。短くすると 1 個ずつの動きも速くなる
+  setKeep(k, instant, explodeMs) {
     const set = k == null ? null : new Set([].concat(k));
     const keepParts = set ? this.parts.filter((p) => set.has(p.obj.userData.group)) : [];
     if (set && !keepParts.length) { console.warn('[scene3d] keep のグループに部品がありません:', k); return; }
@@ -241,7 +242,7 @@ class Scene3D {
     const units = [...this.units.entries()].map(([u, b]) => [u, b.getCenter(new THREE.Vector3())]);
     units.sort((a, b) => b[1].distanceTo(center) - a[1].distanceTo(center));
     const rank = new Map(units.map(([u], i) => [u, i / Math.max(1, units.length - 1)]));
-    const t0 = performance.now(), spread = cfg.explodeMs ?? 2400;
+    const t0 = performance.now(), spread = explodeMs ?? cfg.explodeMs ?? 2400, outMs = Math.min(1100, 300 + spread / 3);
     // 飛んでいた部品が戻る（組み付く）ときは、keep に書いたグループの順に 1 つずつ
     const back = set ? [...set].filter((g) => this.parts.some((p) => p.obj.userData.group === g && p.xTo === 1)) : [];
     for (const p of this.parts) {
@@ -264,7 +265,7 @@ class Scene3D {
         const bi = back.indexOf(p.obj.userData.group);
         // keep: null で全部戻すときは、サブアセンブリごとに近いものから順に組み付く
         const inDelay = set ? Math.max(0, bi) * 160 : (1 - rank.get(p.unit)) * (cfg.assembleMs ?? 1800);
-        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : inDelay), ms: out ? 1100 : 520, from: p.x };
+        p.xAnim = { t0: t0 + (out ? rank.get(p.unit) * spread : inDelay), ms: out ? outMs : 520, from: p.x };
       }
     }
   }
@@ -664,7 +665,7 @@ if (cfg) {
     for (let i = 0; i <= Deck.k; i++) for (const key of ['shot', 'focus', 'build', 'flyMs', 'keep', 'pale']) if (key in s.steps[i]) st[key] = s.steps[i][key];
     const cur = s.steps[Deck.k];
     // そのステップだけの指定（引き継がない）：mech（動かす機構）、ghost（注目以外の濃さ）、detour（寄り道中は被写体を左へ）、ortho（平行投影）、view（カメラの向き）、frame（画面に収めるグループ）
-    for (const key of ['mech', 'ghost', 'detour', 'ortho', 'view', 'frame']) if (key in cur) st[key] = cur[key];
+    for (const key of ['mech', 'mechMs', 'explodeMs', 'ghost', 'detour', 'ortho', 'view', 'frame']) if (key in cur) st[key] = cur[key];
     const changed = JSON.stringify(st) !== S._last;
     S._last = JSON.stringify(st);
     const jump = instant || Deck.dir <= 0 || PREVIEW;
