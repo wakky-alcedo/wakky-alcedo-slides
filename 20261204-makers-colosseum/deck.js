@@ -67,15 +67,15 @@ window.DECK = {
         // ② 実写が消えて、同じ構図の CAD に
         { id: 'cad',     label: '実写から同じ構図の CAD にふっと切り替わる' },
         // ③ 分解 → 倍速クランクに寄って動かす（寄り道の吹き出しは出さない）
-        { id: 'crank',   label: '分解（発射機構だけ残す）→ 倍速クランクに寄って動かす', shot: 'firing', keep: ['firing', 'feed', 'crank'], flyMs: 2000, explodeMs: 1000,
+        { id: 'crank',   label: '分解（発射機構だけ残す）→ 倍速クランクに寄って動かす', shot: 'firing', keep: ['firing', 'twin', 'feed', 'crank'], flyMs: 2000, explodeMs: 1000,
           // クランクに寄りはじめて 0.4 秒で回り出す
           then: [{ after: 2000, shot: 'crank', focus: ['crank', 'feed'], mech: 'crank', mechMs: 400, ortho: true, flyMs: 1200 }] },
         // ④ 送りの部品が組み付く → 1 秒あけて弾倉 → 組み上がったらすぐ装填が動き出す
         { id: 'assemble', label: '送りの部品が組み付く → 1秒後に弾倉 → 組み上がったら装填が動き出す（自動で続く）', shot: 'robot2', focus: null,
-          keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000,
+          keep: ['firing', 'twin', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader'], pale: ['loader'], view: TURRET_Z, ortho: true, flyMs: 2000,
           then: [
-            { after: 3000, shot: 'feeder', keep: ['firing', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], flyMs: 1600 },
-            { after: 1600, shot: 'loading', pale: ['firing', 'loader', 'magazine'], frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
+            { after: 3000, shot: 'feeder', keep: ['firing', 'twin', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'], pale: ['loader', 'magazine', 'magballs'], flyMs: 1600 },
+            { after: 1600, shot: 'loading', pale: ['firing', 'twin', 'loader', 'magazine'], frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
           ] },
         // ⑤ 装填は動かしたまま、最適化プログラム（送り＋装填を同期する歯車列）を上に重ねる
         { id: 'ratio',   label: '最適化プログラムを重ねる（送り＋装填を同期）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
@@ -86,8 +86,11 @@ window.DECK = {
         // ⑦ 写真と同じ画角（前のやや右上）まで寄って、実物の写真に切り替わる（05-real）
         { id: 'real',    label: '前のやや右上から寄って、実物の写真に切り替わる（05-real）', shot: 'photo', build: 99, focus: null },
         // ⑧〜⑩ ツインモータ：CAD に戻って発射機構だけに → シングルホイール（旧版）からツインに → 実写で発射
-        { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす。射出部分は旧版（シングルホイール）', shot: 'firing', keep: ['old', 'feed', 'crank'], flyMs: 2400 },
-        { id: 'twin',    label: 'ツインモータに切り替わる（旧版が飛んでいき、今の射出部分が組み付く）', keep: ['firing', 'feed', 'crank'] },
+        { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす。射出部分は旧版（シングルホイール）', shot: 'firing', keep: ['old', 'firing', 'feed', 'crank'], flyMs: 2400 },
+        // 共通の部品はそのまま。シングルだけの部品が飛んでいき、飛び終わってからツインだけの部品が 1 つずつ組み付く
+        { id: 'twin',    label: 'ツインモータに切り替わる（シングルだけの部品が飛んでいき、ツインだけの部品が組み付く。共通の部品は動かない）',
+          keep: ['firing', 'feed', 'crank'], explodeMs: 300,
+          then: [{ after: 900, keep: ['firing', 'twin', 'feed', 'crank'] }] },
         { id: 'twin-real', label: '全体を組み戻し、前のやや右上から寄って、ツインの実物の写真に切り替わる（05-twin）', shot: 'photo', keep: null, focus: null },
       ],
       notes: '機械面のこだわりは、なんといっても、弾倉の内側の小さいスペースにぎっちり詰まった機構です。<br>このスペースに収めるために、弾倉からの弾供給から、送り出しまでを1つのモータで行っています。<br>その機構を紹介します。<ul><li>倍速クランク</li><li>ここにギヤを組付け、弾倉をはめます。</li><li>1モータで送りと装填までやる機構</li></ul>' },
@@ -151,9 +154,13 @@ window.DECK = {
       // シングルホイール（ツインモータにする前）の射出部分だけ。tools/glb_extract.py で抜き出し、robot.glb の位置に合わせたもの
       { url: 'media/robot-single.glb', name: 'single' },
     ],
-    onlyKept: ['old'],   // keep に書いたときだけ出すグループ
+    onlyKept: ['old', 'oldsame'],   // keep に書いたときだけ出すグループ
     groups: {
-      old: ['(^|/ )single\|single:1( |$)'],   // 旧版（シングルホイール）の射出部分。いちばん先に書く（ほかのグループに取られないように）
+      // robot-single.glb のうち、ツインと同じ部品が同じ位置にあるもの（ツイン版の部品を使うので出さない）。old より先に書く
+      oldsame: inSub('single', ['Ar27_GT-13_AR:1', 'Ar27_GT-13_AR:2', 'Ar27_GT-15_PP:1', 'Ar27_GT-15_PP:2', 'Ar27_GT-16_PP:1', 'Ar27_GT-16_PP:2',
+        'Ar27_GT-17_AP:1', 'Ar27_GT-17_AP:2', 'Ar27_GT-19_3D:1', 'Ar27_GT-19_3D:2', 'Ar27_GT-20_3D:1', 'Ar27_GT-20_3D:2',
+        'SFL686ZZ:1', 'SFL686ZZ:2', 'Spacer_M3-D6-L15:1', 'Spacer_M3-D6-L15:2', '1000KV Brushless Motor:2']),
+      old: ['(^|/ )single\|single:1( |$)'],   // 旧版（シングルホイール）だけの射出部分。ほかのグループより先に書く（取られないように）
       screw: ['CapScrew'],   // ねじ（M3・M2 のキャップスクリュー）は解体中は出さない（keep に入れない）
       crank:['(^|/ )Ar27_GT-(8|9|10|11|12)_PP\\|'],   // 倍速クランク
       rail: ['(^|/ )角材2×2:'],   // レール（0_carriage の中の角材）。構図から外すときに '!rail'
@@ -164,11 +171,13 @@ window.DECK = {
       gt65:  inLoader('Ar27_GT-65_3D:1'),
       gt63:  inLoader('Ar27_GT-63_3D:1'),
       rs385: inLoader('MABUCHI_OneSideShaft_RS-385PH:2'),
-      // 発射機構（枠5 の解体で残す部品）。Inventor で選んだもの（1_loading-and-muzzle の中）
+      // ツインだけの部品（シングルにはない。枠5 twin で組み付く）。firing より先に書く
+      twin: inLoader('Ar27_GT-3_3D:2', 'Ar27_GT-3_3D:3', 'Ar27_GT-77_3D:1', 'Ar27_GT-77_3D:2', 'SFL686ZZ:3', 'SFL686ZZ:4',
+        '1000KV Brushless Motor:3'),
+      // 発射機構のうちシングルとツインで共通の部品（枠5 の解体で twin と一緒に残す）。Inventor で選んだもの（1_loading-and-muzzle の中）
       firing: inLoader(
-        '1000KV Brushless Motor:3', '1000KV Brushless Motor:4',
-        'Ar27_GT-77_3D:1', 'Ar27_GT-77_3D:2', 'Ar27_GT-3_3D:2', 'ball:3',
-        'SFL686ZZ:1', 'SFL686ZZ:2', 'SFL686ZZ:3', 'SFL686ZZ:4',
+        '1000KV Brushless Motor:4', 'ball:3',
+        'SFL686ZZ:1', 'SFL686ZZ:2',
         'Ar27_GT-13_AR:1', 'Ar27_GT-13_AR:2',
         'Ar27_GT-15_PP:1', 'Ar27_GT-15_PP:2', 'Ar27_GT-16_PP:1', 'Ar27_GT-16_PP:2',
         'Ar27_GT-17_AP:1', 'Ar27_GT-17_AP:2', 'Spacer_M3-D6-L15:1', 'Spacer_M3-D6-L15:2',
