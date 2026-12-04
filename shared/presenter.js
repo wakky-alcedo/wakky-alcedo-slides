@@ -148,10 +148,12 @@
   ch.onmessage = (e) => {
     const d = e.data || {};
     if (d.type === 'state') {
-      const prevSlide = state.slide;
+      const prevSlide = state.slide, first = !state.seen;
       Object.assign(state, { slide: d.slide, step: d.step, seen: Date.now(), serial: d.serial });
-      // 自動：タイトルから進んだら発表タイマー開始、質疑画面で質疑タイマー開始
-      if (prevSlide === 0 && d.slide > 0 && !T.running && elapsed() === 0) tStart();
+      // 自動：タイトルにいるあいだはタイマーを 0 に戻しておく（リハーサルのあともタイトルに戻すだけでよい）
+      if (d.slide === 0 && (T.running || elapsed() > 0)) tReset();
+      // 自動：タイトルから進んだら発表タイマー開始（発表者画面を開いた時点ですでに進んでいて 0 のときも開始）、質疑画面で質疑タイマー開始
+      if ((prevSlide === 0 || first) && d.slide > 0 && !T.running && elapsed() === 0) tStart();
       if (slides[d.slide] && slides[d.slide].id === 'qa') tQa();
       render();
     } else if (d.type === 'serial-log') {
