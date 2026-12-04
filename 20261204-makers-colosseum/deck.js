@@ -100,8 +100,8 @@ window.DECK = {
 
     { id: 'controller', no: 7, title: 'コントローラ', at: 108, dur: 10, scene: true,
       steps: [
-        { id: 'move',    label: 'ロボットの後ろのコントローラへ移動', shot: 'controller', focus: 'controller', build: 99 },
-        { id: 'dof2',    label: '「操作は2自由度」を表示' },
+        { id: 'move',    label: '動画：回路からコントローラへ（約2秒、コントローラの構図で止まる）', shot: 'controller', focus: 'controller', build: 99 },
+        { id: 'grip',    label: '左上に操縦桿のアップの写真' },
       ],
       notes: '子どもでも扱えるよう操作の自由度を2自由度に絞った<br>発射ボタンは、青のボタンと、操縦桿のトリガーを選べる<br>（戦闘機風の操縦桿かっこいいでしょ）' },
 
