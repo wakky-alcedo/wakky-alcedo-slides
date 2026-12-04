@@ -83,11 +83,12 @@ window.DECK = {
         // ⑥ 重ねた画面を閉じる → 残りの部品が組み付きながら、ロボットの後ろ側すこし斜めから
         { id: 'rebuild', label: '最適化の画面を閉じる → 完成まで組み立てる（後ろ側すこし斜めから）', shot: 'robot3', focus: null,
           keep: null, pale: null, view: REAR_VIEW, frame: ['ShootingRobot|', '!rail'], flyMs: 2600 },
-        // ⑦ 実写に切り替わって発射（05-real）
-        { id: 'real',    label: '実写に切り替わって発射（05-real）', shot: 'launcher', build: 99, focus: null },
+        // ⑦ 写真と同じ画角（前のやや右上）まで寄って、実物の写真に切り替わる（05-real）
+        { id: 'real',    label: '前のやや右上から寄って、実物の写真に切り替わる（05-real）', shot: 'photo', build: 99, focus: null },
         // ⑧〜⑩ ツインモータ：CAD に戻って発射機構だけに → シングルホイール（旧版）からツインに → 実写で発射
         { id: 'twin-cad', label: 'CAD に戻って発射機構までばらす。射出部分は旧版（シングルホイール）', shot: 'firing', keep: ['old', 'feed', 'crank'], flyMs: 2400 },
         { id: 'twin',    label: 'ツインモータに切り替わる（旧版が飛んでいき、今の射出部分が組み付く）', keep: ['firing', 'feed', 'crank'] },
+        { id: 'twin-real', label: '全体を組み戻し、前のやや右上から寄って、ツインの実物の写真に切り替わる（05-twin）', shot: 'photo', keep: null, focus: null },
       ],
       notes: '機械面のこだわりは、なんといっても、弾倉の内側の小さいスペースにぎっちり詰まった機構です。<br>このスペースに収めるために、弾倉からの弾供給から、送り出しまでを1つのモータで行っています。<br>その機構を紹介します。<ul><li>倍速クランク</li><li>ここにギヤを組付け、弾倉をはめます。</li><li>1モータで送りと装填までやる機構</li></ul>' },
 
@@ -186,6 +187,8 @@ window.DECK = {
     shots: {
       // 05-intro の動画と同じ画角（弾倉を後ろのやや左上から）。動画の 1 コマ目と CAD を重ねて合わせた
       intro: { pos: [-0.1308, 0.8802, 0.5005], target: [-0.01, 0.7297, 0.1051], fov: 20 },
+      // 05-real・05-twin の写真と同じ画角（発射口を前のやや右上から）。写真と CAD を重ねて合わせた
+      photo: { pos: [-0.1052, 0.7921, -0.2117], target: [-0.0184, 0.73, 0.0033], fov: 38 },
     },
     mechanisms: {
       // 倍速クランク：クランク GT-12 → 連結棒 GT-11 → ピニオン GT-10 が固定ラック GT-9 の上を転がり、ラック GT-8 が 2 倍動く
