@@ -321,7 +321,8 @@
       $$('.slide video[src]', root).forEach((v) => {
         if (v.error) mark(v);
         v.addEventListener('error', () => mark(v));
-        v.muted = true; v.playsInline = true; v.preload = 'auto';
+        // 音は data-sound をつけた動画だけ（発表者画面のミニ表示は下で別に消音）
+        v.muted = !v.hasAttribute('data-sound'); v.playsInline = true; v.preload = 'auto';
       });
     },
     applyDemo() {
@@ -420,7 +421,11 @@
         const segs = parseSegs(v, this.slide);
         if (v.dataset.play === 'enter') {
           if (IS_PREVIEW) { v.pause(); return; }
-          if (slideChanged || replay) { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); }
+          if (slideChanged || replay) {
+            v.currentTime = 0; const p = v.play();
+            // 音つきで自動再生できないとき（まだ一度も操作していない等）は、消音にして映像だけ流す
+            if (p) p.catch(() => { if (!v.muted) { v.muted = true; v.play().catch(() => {}); } });
+          }
           return;
         }
         if (!Object.keys(segs).length) return;
