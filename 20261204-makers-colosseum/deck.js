@@ -43,7 +43,7 @@ window.DECK = {
         // 動画（1.00 秒から）と同じ順にロボットも動かす：レール右左 → 旋回右左 → ローラ速度を上げる → 今の位置で 1 発
         { id: 'move', label: '① 動画（上 ロボット・下 コントローラ）。字幕 移動 → 旋回 → 射出速度 → 発射。ロボットも DEMO SHOW で同じ動き', serial: 'DEMO SHOW' },
         // 発射のシリアルはフック（下の H.moves）で送る：幕が上がって 1 秒後に DEMO FIRE、DONE SHOOT が設定の数だけ返ったら STOP
-        { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE（6 発で STOP）' },
+        { id: 'fire', label: '② 発射：幕が上がってカメラに → 1 秒後に DEMO FIRE（6 発で STOP）。デモなしは幕を上げず、動画の最後の画面のまま' },
       ],
       notes: 'ロボットは、レールの移動、砲塔の旋回、射出速度の調整をして発射します。<br>今回は、自動制御モードで、次々と的を狙って発射します。<p class="aside">① は DEMO SHOW（動画と同じ動き）。② は幕が上がって 1 秒後に DEMO FIRE。設定の「発射の場面で撃つ数」だけ DONE SHOOT が返ったら STOP。R でやり直し（STOP してから）。</p>' },
 
@@ -78,7 +78,10 @@ window.DECK = {
             { after: 1600, shot: 'loading', pale: ['firing', 'twin', 'loader', 'magazine'], frame: ['magkey', 'magballs'], mech: 'loading', flyMs: 1400 },
           ] },
         // ⑤ 装填は動かしたまま、最適化プログラム（送り＋装填を同期する歯車列）を上に重ねる
+        // 弾倉（内歯車・いちばん外側の部品など）は assemble の最後と同じく出しておく（then の分は引き継がれないので書く）
         { id: 'ratio',   label: '最適化プログラムを重ねる（送り＋装填を同期）。装填のアニメーションは続ける', detour: 'gear', shot: 'loading', focus: null,
+          keep: ['firing', 'twin', 'feed', 'crank', 'gt32', 'bevel', 'gt65', 'gt63', 'rs385', 'loader', 'magkey', 'magballs', 'magazine'],
+          pale: ['firing', 'twin', 'loader', 'magazine'],
           view: TURRET_Z, ortho: true, frame: ['magkey', 'magballs'], mech: 'loading' },
         // ⑥ 重ねた画面を閉じる → 残りの部品が組み付きながら、ロボットの後ろ側すこし斜めから
         { id: 'rebuild', label: '最適化の画面を閉じる → 完成まで組み立てる（後ろ側すこし斜めから）', shot: 'robot3', focus: null,

@@ -57,6 +57,7 @@
 .s-moves .curtain { position: absolute; inset: 0; z-index: 3; background: var(--ink); border-bottom: 12px solid var(--orange);
   transform: translateY(-104%); transition: transform .8s cubic-bezier(.7, 0, .3, 1); }
 .s-moves .curtain.shown { transform: none; }
+.demo-off .s-moves .curtain { transform: none; }   /* デモなしは幕を上げない（02-move の最後の画面のまま） */
 /* 字幕：操縦桿・ボタンの場所に。① では 移動 → 旋回 → 射出速度 と時間差で出る（--d） */
 .s-moves .ctl-tag { position: absolute; left: var(--x); top: var(--y); z-index: 3; translate: -50% -50%;
   padding: 6px 18px; font: 40px var(--f-title); color: var(--ink); background: var(--white); border: 4px solid var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
